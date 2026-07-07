@@ -1,7 +1,5 @@
 "use client";
 
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
 import PartnerCard from "@/components/cards/partner-card";
 import { partners } from "@/data/partners";
 import { useLanguage } from "@/context/language-context";
@@ -14,7 +12,6 @@ export default function CooperationPage() {
 
     return (
         <main className="min-h-screen bg-white">
-            <Navbar />
 
             <section className="bg-red-50">
                 <div className="mx-auto max-w-7xl px-4 py-14 text-center sm:px-6 sm:py-16 md:py-20">
@@ -59,7 +56,6 @@ export default function CooperationPage() {
                 </div>
             </section>
 
-            <Footer />
         </main>
     );
 }

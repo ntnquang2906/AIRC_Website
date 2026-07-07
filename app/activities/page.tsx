@@ -1,8 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
 import SectionHeading from "@/components/ui/section-heading";
 import ActivityCard from "@/components/cards/activity-card";
 import { activities } from "@/data/activities";
@@ -47,7 +45,6 @@ export default function ActivitiesPage() {
 
     return (
         <main className="min-h-screen bg-white">
-            <Navbar />
 
             <section className="bg-red-50">
                 <div className="mx-auto max-w-7xl px-4 py-14 text-center sm:px-6 sm:py-16 md:py-20">
@@ -106,7 +103,6 @@ export default function ActivitiesPage() {
                 </div>
             </section>
 
-            <Footer />
         </main>
     );
 }

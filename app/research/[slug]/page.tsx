@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
 import { researchProjects } from "@/data/research";
 import { useLanguage } from "@/context/language-context";
 
@@ -57,7 +55,6 @@ export default function ResearchDetailPage() {
 
     return (
         <main className="min-h-screen bg-white">
-            <Navbar />
 
             {/* HERO */}
             <section className="bg-red-50">
@@ -171,7 +168,6 @@ export default function ResearchDetailPage() {
                 </div>
             </section>
 
-            <Footer />
         </main>
     );
 }

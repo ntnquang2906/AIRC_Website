@@ -1,7 +1,5 @@
 "use client";
 
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
 import SectionHeading from "@/components/ui/section-heading";
 import ResearchCard from "@/components/cards/research-card";
 import { researchProjects } from "@/data/research";
@@ -15,7 +13,6 @@ export default function ResearchPage() {
 
     return (
         <main className="min-h-screen bg-white">
-            <Navbar />
 
             <section className="bg-red-50">
                 <div className="mx-auto max-w-7xl px-4 py-14 text-center sm:px-6 sm:py-16 md:py-20">
@@ -69,7 +66,6 @@ export default function ResearchPage() {
                 </div>
             </section>
 
-            <Footer />
         </main>
     );
 }

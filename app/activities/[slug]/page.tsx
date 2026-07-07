@@ -3,8 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
 import { activities } from "@/data/activities";
 import { useLanguage } from "@/context/language-context";
 
@@ -41,7 +39,6 @@ export default function ActivityDetailPage() {
 
     return (
         <main className="min-h-screen bg-white">
-            <Navbar />
 
             <section className="bg-red-50">
                 <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16 md:py-20">
@@ -121,7 +118,6 @@ export default function ActivityDetailPage() {
                 </div>
             </section>
 
-            <Footer />
         </main>
     );
 }

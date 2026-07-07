@@ -24,6 +24,7 @@ export const homeTranslations = {
             subtitle:
                 "Cutting-edge AI products and platforms developed through our research initiatives.",
             viewMore: "View More",
+            viewDetails: "View details",
         },
         research: {
             title: "Researches",
@@ -76,6 +77,7 @@ export const homeTranslations = {
             subtitle:
                 "Các sản phẩm và nền tảng AI tiên tiến được phát triển từ các định hướng nghiên cứu của AIRC.",
             viewMore: "Xem thêm",
+            viewDetails: "Xem chi tiết",
         },
         research: {
             title: "Các nghiên cứu",

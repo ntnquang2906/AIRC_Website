@@ -24,24 +24,27 @@ export default function Navbar() {
     };
 
     return (
-        <header className="sticky top-0 z-50 w-full border-b border-red-100 bg-white/95 backdrop-blur">
-            <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
-                <div className="flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white">
+            <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+                <div className="flex h-16 items-center justify-between">
+
+                    {/* Logo */}
                     <Link
                         href="/"
-                        className="flex shrink-0 items-center"
+                        className="flex items-center gap-2"
                         onClick={handleCloseMenu}
                     >
                         <Image
                             src="/images/logo.png"
                             alt="AIRC Logo"
-                            width={60}
-                            height={60}
-                            className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+                            width={50}
+                            height={50}
+                            className="object-contain"
                         />
                     </Link>
 
-                    <nav className="hidden flex-1 items-center justify-center gap-3 md:flex">
+                    {/* Menu Desktop */}
+                    <nav className="hidden md:flex items-center gap-6">
                         {currentNavItems.map((item) => {
                             const isActive = pathname === item.href;
 
@@ -49,75 +52,74 @@ export default function Navbar() {
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    className={`rounded-full px-4 py-2 text-sm font-medium transition ${isActive
-                                        ? "bg-red-700 text-white"
-                                        : "text-gray-700 hover:bg-red-50 hover:text-red-700"
+                                    className={`text-sm font-medium transition relative ${isActive
+                                        ? "text-red-700"
+                                        : "text-gray-600 hover:text-red-700"
                                         }`}
                                 >
                                     {item.label}
+
+                                    {/* underline active */}
+                                    {isActive && (
+                                        <span className="absolute left-0 -bottom-1 h-[2px] w-full bg-red-700"></span>
+                                    )}
                                 </Link>
                             );
                         })}
                     </nav>
 
-                    <div className="flex shrink-0 items-center gap-2">
-                        <div className="flex items-center rounded-full border border-red-200 bg-red-50 p-1">
+                    {/* Right side */}
+                    <div className="flex items-center gap-3">
+
+                        {/* Language switch */}
+                        <div className="hidden sm:flex items-center gap-1 text-sm">
                             <button
                                 onClick={() => handleLanguageChange("en")}
-                                className={`rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${language === "en"
-                                    ? "bg-red-700 text-white"
-                                    : "text-red-700 hover:bg-red-100"
+                                className={`px-2 py-1 ${language === "en"
+                                    ? "text-red-700 font-semibold"
+                                    : "text-gray-500 hover:text-red-700"
                                     }`}
                             >
                                 EN
                             </button>
-
+                            <span className="text-gray-300">|</span>
                             <button
                                 onClick={() => handleLanguageChange("vi")}
-                                className={`rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${language === "vi"
-                                    ? "bg-red-700 text-white"
-                                    : "text-red-700 hover:bg-red-100"
+                                className={`px-2 py-1 ${language === "vi"
+                                    ? "text-red-700 font-semibold"
+                                    : "text-gray-500 hover:text-red-700"
                                     }`}
                             >
                                 VI
                             </button>
                         </div>
 
+                        {/* Mobile button */}
                         <button
-                            type="button"
                             onClick={() => setIsMenuOpen((prev) => !prev)}
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-red-200 bg-white text-red-700 transition hover:bg-red-50 md:hidden"
-                            aria-label="Toggle menu"
-                            aria-expanded={isMenuOpen}
+                            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-gray-200"
                         >
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="h-5 w-5"
+                                className="h-5 w-5 text-gray-700"
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
                                 strokeWidth={2}
                             >
                                 {isMenuOpen ? (
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M6 18L18 6M6 6l12 12"
-                                    />
+                                    <path d="M6 18L18 6M6 6l12 12" />
                                 ) : (
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M4 6h16M4 12h16M4 18h16"
-                                    />
+                                    <path d="M4 6h16M4 12h16M4 18h16" />
                                 )}
                             </svg>
                         </button>
                     </div>
                 </div>
 
+                {/* Mobile menu */}
                 {isMenuOpen && (
-                    <nav className="mt-3 space-y-2 rounded-2xl border border-red-100 bg-white p-3 shadow-sm md:hidden">
+                    <div className="md:hidden border-t border-gray-200 py-3 space-y-2">
                         {currentNavItems.map((item) => {
                             const isActive = pathname === item.href;
 
@@ -126,16 +128,16 @@ export default function Navbar() {
                                     key={item.href}
                                     href={item.href}
                                     onClick={handleCloseMenu}
-                                    className={`block rounded-xl px-4 py-3 text-sm font-medium transition ${isActive
-                                        ? "bg-red-700 text-white"
-                                        : "text-gray-700 hover:bg-red-50 hover:text-red-700"
+                                    className={`block px-3 py-2 text-sm ${isActive
+                                        ? "text-red-700 font-semibold"
+                                        : "text-gray-600 hover:text-red-700"
                                         }`}
                                 >
                                     {item.label}
                                 </Link>
                             );
                         })}
-                    </nav>
+                    </div>
                 )}
             </div>
         </header>

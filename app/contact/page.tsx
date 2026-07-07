@@ -1,7 +1,5 @@
 "use client";
 
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
 import ContactForm from "@/components/forms/contact-form";
 import { useLanguage } from "@/context/language-context";
 import { contactTranslations } from "@/data/translations/contact";
@@ -13,7 +11,6 @@ export default function ContactPage() {
 
     return (
         <main className="min-h-screen bg-white">
-            <Navbar />
 
             {/* HEADER */}
             <section className="bg-red-50">
@@ -159,7 +156,6 @@ export default function ContactPage() {
                 </div>
             </section>
 
-            <Footer />
         </main>
     );
 }

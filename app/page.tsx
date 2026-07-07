@@ -1,5 +1,3 @@
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
 import HeroSection from "@/components/home/hero-section";
 import AboutPreview from "@/components/home/about-preview";
 import ProductsPreview from "@/components/home/products-preview";
@@ -10,8 +8,7 @@ import ContactPreview from "@/components/home/contact-preview";
 
 export default function Home() {
   return (
-    <main className="min-h-screen overflow-x-hidden bg-white">
-      <Navbar />
+    <>
       <HeroSection />
       <AboutPreview />
       <ProductsPreview />
@@ -19,7 +16,6 @@ export default function Home() {
       <ActivitiesPreview />
       <CooperationPreview />
       <ContactPreview />
-      <Footer />
-    </main>
+    </>
   );
 }

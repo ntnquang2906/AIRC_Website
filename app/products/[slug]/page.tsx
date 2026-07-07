@@ -3,8 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import Navbar from "@/components/layout/navbar";
-import Footer from "@/components/layout/footer";
 import { products } from "@/data/products";
 import { useLanguage } from "@/context/language-context";
 
@@ -39,7 +37,6 @@ export default function ProductDetailPage() {
 
     return (
         <main className="min-h-screen bg-white">
-            <Navbar />
 
             {/* HERO */}
             <section className="bg-red-50">
@@ -136,7 +133,6 @@ export default function ProductDetailPage() {
                 </div>
             </section>
 
-            <Footer />
         </main>
     );
 }
