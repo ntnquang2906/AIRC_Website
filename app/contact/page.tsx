@@ -4,7 +4,7 @@ import PageHeader from "@/components/ui/page-header";
 import ContactForm from "@/components/forms/contact-form";
 import { useLanguage } from "@/context/language-context";
 import { contactTranslations } from "@/data/translations/contact";
-import { FaFacebook } from "react-icons/fa";
+import { FaFacebook, FaYoutube } from "react-icons/fa";
 
 export default function ContactPage() {
     const { language } = useLanguage();
@@ -76,8 +76,8 @@ export default function ContactPage() {
                                     </p>
                                 </div>
 
-                                {/* FACEBOOK */}
-                                <div>
+                                {/* MẠNG XÃ HỘI */}
+                                <div className="flex flex-wrap gap-x-6 gap-y-2">
                                     <a
                                         href="https://www.facebook.com/profile.php?id=61563435713112"
                                         target="_blank"
@@ -86,6 +86,15 @@ export default function ContactPage() {
                                     >
                                         <FaFacebook className="text-lg sm:text-xl" />
                                         <span>Facebook</span>
+                                    </a>
+                                    <a
+                                        href="https://www.youtube.com/@v-seminar9631"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-2 text-sm text-red-600 hover:underline sm:text-base"
+                                    >
+                                        <FaYoutube className="text-lg sm:text-xl" />
+                                        <span>YouTube</span>
                                     </a>
                                 </div>
                             </div>

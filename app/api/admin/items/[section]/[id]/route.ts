@@ -50,7 +50,7 @@ export async function PUT(req: Request, ctx: Params) {
         const current = currentItem(target, await readStored());
         if (!current) return jsonError("Không tìm thấy bài này (có thể đã bị xoá).", 404);
 
-        const { vi, en, date, status } = parseText(form, target.section);
+        const { vi, en, date, links, status } = parseText(form, target.section);
         const { image, video, gallery, obsolete } = await applyMedia(form, target.section, current);
 
         // Giữ nguyên id, slug (đường dẫn), ngày tạo; chỉ thay nội dung và media.
@@ -67,6 +67,7 @@ export async function PUT(req: Request, ctx: Params) {
             ...(image && { image }),
             ...(video && { video }),
             ...(gallery && { gallery }),
+            ...(links && { links }),
             ...(status && { status }),
         };
 

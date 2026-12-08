@@ -196,6 +196,21 @@ export default function ItemEditor({ section, entry, onCancel, onSaved }: ItemEd
 
                     {config.gallery && <GalleryField images={gallery} onChange={setGallery} />}
 
+                    {config.links && (
+                        <Field
+                            label="Liên kết thêm (không bắt buộc)"
+                            hint="Mỗi dòng một link, có thể đặt tên trước dấu |, vd. “Video tổng kết sự kiện | https://youtu.be/...”. Link YouTube sẽ hiện thành video xem ngay trên trang chi tiết."
+                        >
+                            <textarea
+                                rows={3}
+                                value={form.links}
+                                onChange={set("links")}
+                                placeholder={"https://www.youtube.com/watch?v=...\nBài báo trên VNU | https://..."}
+                                className={`${inputClass} font-mono text-xs`}
+                            />
+                        </Field>
+                    )}
+
                     {config.video && (
                         <MediaField
                             kind="video"

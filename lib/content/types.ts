@@ -1,5 +1,6 @@
 // Kiểu dữ liệu dùng chung cho nội dung có sẵn trong code (data/*.ts)
 // và nội dung admin đăng lên (storage/content.json).
+import type { ExtraLink } from "./links";
 
 export type Language = "en" | "vi";
 
@@ -37,6 +38,8 @@ export type Activity = {
     image?: string;
     /** Ảnh phụ: chỉ hiện ở trang chi tiết (khung ảnh trượt), không hiện trên thẻ */
     gallery?: string[];
+    /** Liên kết thêm (YouTube hiện thành video) ở trang chi tiết */
+    links?: ExtraLink[];
 };
 
 export type ResearchProject = {
@@ -103,6 +106,8 @@ export type StoredItem = {
     video?: string;
     /** Ảnh phụ của hoạt động (trang chi tiết) */
     gallery?: string[];
+    /** Liên kết thêm của hoạt động (trang chi tiết) */
+    links?: ExtraLink[];
     status?: ResearchStatus;
 };
 

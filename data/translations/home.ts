@@ -10,9 +10,7 @@ export const homeTranslations = {
         about: {
             title: "About AIRC",
             paragraph1:
-                "The Artificial Intelligence Research Center (AIRC) is a leading institution dedicated to advancing AI research, development, and innovation. We focus on cutting-edge technologies that shape the future.",
-            paragraph2:
-                "Our team of world-class researchers, scientists, and engineers collaborates on breakthrough projects in machine learning, natural language processing, computer vision, and robotics. We are committed to responsible AI development that benefits society.",
+                "The International Advanced Research Center for Applied Artificial Intelligence (AIRC) belongs to the Institute of Information Technology, Vietnam National University, Hanoi. Established in December 2023, AIRC pioneers AI research, development and technology transfer.",
             stats: {
                 members: "Team Members",
                 projects: "Projects Completed",
@@ -63,9 +61,7 @@ export const homeTranslations = {
         about: {
             title: "Giới thiệu AIRC",
             paragraph1:
-                "Trung tâm Nghiên cứu tiên tiến quốc tế về Trí tuệ nhân tạo ứng dụng (AIRC) là đơn vị tiên phong trong nghiên cứu, phát triển và đổi mới sáng tạo về AI. Chúng tôi tập trung vào các công nghệ tiên tiến định hình tương lai.",
-            paragraph2:
-                "Đội ngũ các nhà nghiên cứu, nhà khoa học và kỹ sư của AIRC cùng hợp tác trong các dự án đột phá về học máy, xử lý ngôn ngữ tự nhiên, thị giác máy tính và robot. AIRC cam kết phát triển AI có trách nhiệm vì lợi ích của xã hội.",
+                "Trung tâm Nghiên cứu tiên tiến quốc tế về Trí tuệ nhân tạo ứng dụng (AIRC) thuộc Viện Công nghệ Thông tin, Đại học Quốc gia Hà Nội. Thành lập tháng 12/2023, AIRC tiên phong nghiên cứu, phát triển và chuyển giao công nghệ AI.",
             stats: {
                 members: "Thành viên",
                 projects: "Dự án hoàn thành",

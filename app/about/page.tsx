@@ -33,12 +33,14 @@ export default function AboutPage() {
                     </div>
 
                     <div className="flex items-center justify-center">
-                        <div className="relative h-[260px] w-full max-w-[500px] overflow-hidden rounded-2xl sm:h-[320px] md:h-[420px] md:rounded-3xl">
+                        {/* Ảnh nhóm rất ngang: cắt bớt phần trần (khung thấp hơn ảnh gốc 960×441, căn theo đáy) */}
+                        <div className="relative aspect-[960/340] w-full overflow-hidden rounded-2xl shadow-xl md:rounded-3xl">
                             <Image
                                 src="/images/lab_pic.jpg"
                                 alt="AIRC About"
                                 fill
-                                className="object-cover"
+                                sizes="(min-width: 768px) 50vw, 100vw"
+                                className="object-cover object-bottom"
                             />
                         </div>
                     </div>

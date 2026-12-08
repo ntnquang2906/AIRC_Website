@@ -133,6 +133,7 @@ export function getBuiltinItem(section: Section, slug: string): StoredItem | nul
         ...("logo" in vi && vi.logo && { image: vi.logo }),
         ...("video" in vi && vi.video && { video: vi.video }),
         ...("gallery" in vi && vi.gallery?.length && { gallery: vi.gallery }),
+        ...("links" in vi && vi.links?.length && { links: vi.links }),
         ...("status" in vi && { status: vi.status }),
     };
 }
@@ -168,6 +169,7 @@ function toActivity(item: StoredItem, lang: Language): Activity {
         dateTime: t.dateTime || formatDate(item.date, lang),
         image: item.image,
         gallery: item.gallery ?? [],
+        links: item.links ?? [],
     };
 }
 

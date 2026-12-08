@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/context/language-context";
 import { footerTranslations } from "@/data/translations/footer";
-import { FaFacebook } from "react-icons/fa";
+import { FaFacebook, FaYoutube } from "react-icons/fa";
 
 export default function Footer() {
     const { language } = useLanguage();
@@ -100,15 +100,26 @@ export default function Footer() {
                                 <p>{t.addressLine2}</p>
                             </div>
 
-                            <a
-                                href="https://www.facebook.com/profile.php?id=61563435713112"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 pt-3 hover:text-white"
-                            >
-                                <FaFacebook />
-                                <span>Facebook</span>
-                            </a>
+                            <div className="flex flex-wrap gap-x-5 gap-y-2 pt-3">
+                                <a
+                                    href="https://www.facebook.com/profile.php?id=61563435713112"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-2 hover:text-white"
+                                >
+                                    <FaFacebook />
+                                    <span>Facebook</span>
+                                </a>
+                                <a
+                                    href="https://www.youtube.com/@v-seminar9631"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-2 hover:text-white"
+                                >
+                                    <FaYoutube />
+                                    <span>YouTube</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>

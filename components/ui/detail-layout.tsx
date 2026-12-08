@@ -31,10 +31,12 @@ type DetailLayoutProps = {
     overview: { title: string; rows: { label: string; value: string }[] };
     /** Tóm tắt ngắn, luôn hiện ở cuối khung tổng quan */
     summary: string;
+    /** Phần thêm dưới nội dung chi tiết (vd. liên kết thêm) */
+    extra?: React.ReactNode;
 };
 
 // Bố cục chung của mọi trang chi tiết (sản phẩm, hoạt động, nghiên cứu, đối tác).
-export default function DetailLayout({ back, media, badges, title, intro, content, overview, summary }: DetailLayoutProps) {
+export default function DetailLayout({ back, media, badges, title, intro, content, overview, summary, extra }: DetailLayoutProps) {
     const { language } = useLanguage();
     const t = sharedLabels[language];
     const rows = [...overview.rows, { label: t.summary, value: summary }].filter((row) => row.value);
@@ -74,6 +76,7 @@ export default function DetailLayout({ back, media, badges, title, intro, conten
                                     <p key={index}>{paragraph}</p>
                                 ))}
                             </div>
+                            {extra}
                         </div>
 
                         <aside className="rounded-2xl bg-red-50 p-5 sm:p-6 md:sticky md:top-24 md:p-8">

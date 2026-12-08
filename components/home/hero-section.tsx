@@ -6,10 +6,22 @@ import { useRef } from "react";
 import { useLanguage } from "@/context/language-context";
 import { homeTranslations } from "@/data/translations/home";
 
-const chips = {
-    vi: ["Học máy", "Xử lý ngôn ngữ tự nhiên", "Thị giác máy tính"],
-    en: ["Machine Learning", "Natural Language Processing", "Computer Vision"],
-};
+// Các hướng nghiên cứu của trung tâm (theo slide "Introduction to AIRC 2024-2026" và các hướng mới của lab),
+// hiện cùng lúc thành các nhãn nổi quanh ảnh. pos: vị trí so với khung ảnh; main: luôn hiện kể cả màn hình nhỏ
+// (các nhãn còn lại chỉ hiện khi ảnh đủ rộng, tránh chồng lên nhau).
+const directions: { vi: string; en: string; pos: React.CSSProperties; main?: boolean }[] = [
+    // bên trái
+    { vi: "Học máy", en: "Machine Learning", pos: { top: "5%", left: "-5%" }, main: true },
+    { vi: "Bản sao số", en: "Digital Twin", pos: { top: "28%", left: "5%" }, main: true },
+    { vi: "Logic mờ & tính toán mềm", en: "Fuzzy Logic & Soft Computing", pos: { top: "52%", left: "-7%" } },
+    { vi: "IoT & dữ liệu cảm biến", en: "IoT & Sensor Data", pos: { top: "77%", left: "4%" } },
+    // bên phải
+    { vi: "Thị giác máy tính", en: "Computer Vision", pos: { top: "-3%", right: "8%" }, main: true },
+    { vi: "Xử lý ngôn ngữ tự nhiên", en: "Natural Language Processing", pos: { top: "18%", right: "-6%" } },
+    { vi: "Dự báo chuỗi thời gian", en: "Time-series Forecasting", pos: { top: "40%", right: "1%" }, main: true },
+    { vi: "Hệ gợi ý & khai phá dữ liệu", en: "Recommender Systems & Data Mining", pos: { top: "62%", right: "-5%" } },
+    { vi: "Trí tuệ đa phương tiện", en: "Multimedia Intelligence", pos: { top: "86%", right: "10%" } },
+];
 
 export default function HeroSection() {
     const { language } = useLanguage();
@@ -112,29 +124,24 @@ export default function HeroSection() {
                                 style={{ transform: "translate3d(18px, 18px, -60px)" }}
                             />
 
-                            {chips[language].map((chip, i) => (
-                                // Lớp ngoài đẩy nhãn ra trước theo trục Z, lớp trong bồng bềnh lên xuống.
-                                <span
-                                    key={chip}
-                                    className="absolute"
-                                    style={{
-                                        ...[
-                                            { top: "8%", left: "-4%" },
-                                            { top: "46%", right: "-5%" },
-                                            { bottom: "7%", left: "8%" },
-                                        ][i],
-                                        transform: `translateZ(${70 + i * 20}px)`,
-                                    }}
-                                >
-                                    <span
-                                        className="animate-float block whitespace-nowrap rounded-xl border border-white/60 bg-white/85 px-3 py-2 text-xs font-semibold text-gray-800 shadow-xl backdrop-blur sm:text-sm"
-                                        style={{ animationDelay: `${i * 0.8}s` }}
+                            <ul aria-label={language === "vi" ? "Hướng nghiên cứu" : "Research directions"}>
+                                {directions.map((d, i) => (
+                                    // Lớp ngoài: vị trí + đẩy ra trước theo trục Z (mỗi nhãn một độ sâu); lớp trong: bồng bềnh lên xuống.
+                                    <li
+                                        key={d.en}
+                                        className={`absolute ${d.main ? "" : "hidden sm:block md:hidden lg:block"}`}
+                                        style={{ ...d.pos, transform: `translateZ(${50 + (i % 4) * 20}px)` }}
                                     >
-                                        <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-red-600 align-middle" />
-                                        {chip}
-                                    </span>
-                                </span>
-                            ))}
+                                        <span
+                                            className="animate-float block whitespace-nowrap rounded-xl border border-white/60 bg-white/85 px-2.5 py-1.5 text-xs font-semibold text-gray-800 shadow-xl backdrop-blur lg:px-3 lg:py-2"
+                                            style={{ animationDelay: `${(i % 5) * 0.7}s` }}
+                                        >
+                                            <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-red-600 align-middle" />
+                                            {d[language]}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
                     </div>
                 </div>

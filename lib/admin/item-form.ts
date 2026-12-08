@@ -1,17 +1,18 @@
 // Chỉ chạy phía server: đọc và kiểm tra form thêm / sửa bài của trang quản trị.
 import { saveUpload } from "@/lib/admin/uploads";
 import { DATE_PATTERN } from "@/lib/content/date";
+import { LINKS_MAX, type ExtraLink } from "@/lib/content/links";
 import type { LocalizedText, ResearchStatus, Section } from "@/lib/content/types";
 
 // Mục nào cần trường nào (định dạng cố định của từng mục).
 export const RULES: Record<
     Section,
-    { image: "required" | "optional" | "none"; video: boolean; gallery: boolean; category: boolean; dateTime: boolean; status: boolean }
+    { image: "required" | "optional" | "none"; video: boolean; gallery: boolean; links: boolean; category: boolean; dateTime: boolean; status: boolean }
 > = {
-    products: { image: "required", video: true, gallery: false, category: false, dateTime: false, status: false },
-    activities: { image: "required", video: false, gallery: true, category: false, dateTime: true, status: false },
-    research: { image: "none", video: false, gallery: false, category: true, dateTime: false, status: true },
-    partners: { image: "optional", video: false, gallery: false, category: false, dateTime: false, status: false },
+    products: { image: "required", video: true, gallery: false, links: false, category: false, dateTime: false, status: false },
+    activities: { image: "required", video: false, gallery: true, links: true, category: false, dateTime: true, status: false },
+    research: { image: "none", video: false, gallery: false, links: false, category: true, dateTime: false, status: true },
+    partners: { image: "optional", video: false, gallery: false, links: false, category: false, dateTime: false, status: false },
 };
 
 /** Số ảnh phụ tối đa của một bài. */
@@ -62,11 +63,31 @@ function parseDate(form: FormData): string {
     return raw;
 }
 
-// Phần chữ (hai ngôn ngữ), ngày và trạng thái nghiên cứu.
+// Liên kết thêm: mỗi dòng "Tên | URL" hoặc chỉ "URL" (http/https).
+function parseLinks(form: FormData): ExtraLink[] | undefined {
+    const lines = String(form.get("links") ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length > LINKS_MAX) throw new FormError(`Mỗi bài có tối đa ${LINKS_MAX} liên kết.`);
+    const links = lines.map((line): ExtraLink => {
+        const cut = line.lastIndexOf("|");
+        const label = cut >= 0 ? line.slice(0, cut).trim().slice(0, 200) : "";
+        const url = (cut >= 0 ? line.slice(cut + 1) : line).trim();
+        let ok = false;
+        try {
+            ok = ["http:", "https:"].includes(new URL(url).protocol) && url.length <= 2000;
+        } catch {
+            /* không phải URL */
+        }
+        if (!ok) throw new FormError(`Liên kết không hợp lệ: "${line.slice(0, 80)}" (cần bắt đầu bằng https://).`);
+        return label ? { label, url } : { url };
+    });
+    return links.length ? links : undefined;
+}
+
+// Phần chữ (hai ngôn ngữ), ngày, liên kết thêm và trạng thái nghiên cứu.
 export function parseText(
     form: FormData,
     section: Section,
-): { vi: LocalizedText; en: LocalizedText; date: string; status?: ResearchStatus } {
+): { vi: LocalizedText; en: LocalizedText; date: string; links?: ExtraLink[]; status?: ResearchStatus } {
     const rule = RULES[section];
     const vi = readLang(form, "vi", section);
     const enRaw = readLang(form, "en", section);
@@ -95,7 +116,7 @@ export function parseText(
         status = value as ResearchStatus;
     }
 
-    return { vi: vi as LocalizedText, en, date: parseDate(form), status };
+    return { vi: vi as LocalizedText, en, date: parseDate(form), links: rule.links ? parseLinks(form) : undefined, status };
 }
 
 function file(form: FormData, name: string): File | null {

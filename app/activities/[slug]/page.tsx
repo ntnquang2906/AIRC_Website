@@ -1,6 +1,7 @@
 "use client";
 
 import DetailLayout, { useDetailItem } from "@/components/ui/detail-layout";
+import ExtraLinks from "@/components/ui/extra-links";
 import ImageCarousel from "@/components/ui/image-carousel";
 import { useContent } from "@/context/content-context";
 
@@ -32,6 +33,7 @@ export default function ActivityDetailPage() {
                 ],
             }}
             summary={activity.description}
+            extra={activity.links?.length ? <ExtraLinks links={activity.links} /> : null}
         />
     );
 }

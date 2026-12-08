@@ -2,6 +2,7 @@
 // Phải khớp với RULES trong lib/admin/item-form.ts (phía server kiểm tra lại).
 import { researchStatusLabels } from "@/data/translations/research";
 import { toDateInput } from "@/lib/content/date";
+import { linksToText } from "@/lib/content/links";
 import type { LocalizedText, ResearchStatus, Section, StoredItem } from "@/lib/content/types";
 
 export type FieldKey = "title" | "category" | "dateTime" | "description" | "fullDescription" | "content";
@@ -15,6 +16,8 @@ export type SectionConfig = {
     video?: boolean;
     /** Ảnh phụ: chỉ hiện ở trang chi tiết (khung ảnh trượt) */
     gallery?: boolean;
+    /** Liên kết thêm (YouTube hiện thành video ở trang chi tiết) */
+    links?: boolean;
     status?: boolean;
 };
 
@@ -54,6 +57,7 @@ export const SECTIONS: Record<Section, SectionConfig> = {
         ],
         image: { label: "Ảnh sự kiện", required: true, hint: "JPG/PNG/WEBP, tối đa 10MB. Ảnh ngang hiển thị đẹp nhất." },
         gallery: true,
+        links: true,
     },
     research: {
         label: "Nghiên cứu",
@@ -79,7 +83,7 @@ export const STATUS_LABELS = researchStatusLabels.vi;
 
 // ---------- trạng thái form ----------
 
-export type FormState = Record<`${"vi" | "en"}_${FieldKey}`, string> & { date: string; status: ResearchStatus };
+export type FormState = Record<`${"vi" | "en"}_${FieldKey}`, string> & { date: string; links: string; status: ResearchStatus };
 
 // Hôm nay theo giờ máy người dùng, dạng YYYY-MM-DD.
 const today = () => {
@@ -91,6 +95,7 @@ export const emptyForm = (): FormState => ({
     vi_title: "", vi_category: "", vi_dateTime: "", vi_description: "", vi_fullDescription: "", vi_content: "",
     en_title: "", en_category: "", en_dateTime: "", en_description: "", en_fullDescription: "", en_content: "",
     date: today(),
+    links: "",
     status: "ongoing",
 });
 
@@ -112,6 +117,7 @@ export function itemToForm(item: StoredItem): FormState {
         ...langToForm("vi", item.vi),
         ...langToForm("en", item.en),
         date: toDateInput(item.date),
+        links: linksToText(item.links),
         status: item.status ?? "ongoing",
     } as FormState;
 }
