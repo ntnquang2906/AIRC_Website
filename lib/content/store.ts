@@ -1,4 +1,4 @@
-// Chỉ chạy phía server. Lưu nội dung admin đăng lên vào thư mục storage/
+// Chỉ chạy phía server. Lưu nội dung admin quản lý vào thư mục storage/
 // (ngoài public/ vì Next.js không phục vụ file thêm vào public/ sau khi build).
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -9,8 +9,10 @@ import { activities } from "@/data/activities";
 import { researchProjects } from "@/data/research";
 import { partners } from "@/data/partners";
 import {
+    BUILTIN_PREFIX,
     SECTIONS,
     type Activity,
+    type AdminEntry,
     type Language,
     type Localized,
     type Partner,
@@ -26,7 +28,30 @@ export const STORAGE_DIR = path.resolve(process.cwd(), process.env.AIRC_STORAGE_
 export const UPLOADS_DIR = path.join(STORAGE_DIR, "uploads");
 const CONTENT_FILE = path.join(STORAGE_DIR, "content.json");
 
-const EMPTY: StoredContent = { products: [], activities: [], research: [], partners: [] };
+const perSection = <T>(make: () => T) =>
+    Object.fromEntries(SECTIONS.map((s) => [s, make()])) as Record<Section, T>;
+
+const emptyContent = (): StoredContent => ({
+    items: perSection(() => []),
+    overrides: perSection(() => ({})),
+    hidden: perSection(() => []),
+});
+
+// Chuẩn hoá dữ liệu đọc từ file (kể cả định dạng cũ chỉ có danh sách bài theo mục).
+function normalize(raw: unknown): StoredContent {
+    const data = emptyContent();
+    if (!raw || typeof raw !== "object") return data;
+    const obj = raw as Record<string, unknown>;
+    const items = (obj.items ?? obj) as Partial<Record<Section, StoredItem[]>>;
+    const overrides = (obj.overrides ?? {}) as Partial<Record<Section, Record<string, StoredItem>>>;
+    const hidden = (obj.hidden ?? {}) as Partial<Record<Section, string[]>>;
+    for (const s of SECTIONS) {
+        if (Array.isArray(items[s])) data.items[s] = items[s]!;
+        if (overrides[s] && typeof overrides[s] === "object") data.overrides[s] = overrides[s]!;
+        if (Array.isArray(hidden[s])) data.hidden[s] = hidden[s]!;
+    }
+    return data;
+}
 
 // ---------- đọc / ghi file JSON ----------
 
@@ -36,12 +61,11 @@ export async function readStored(): Promise<StoredContent> {
     try {
         const stat = await fs.stat(CONTENT_FILE);
         if (cache && cache.mtimeMs === stat.mtimeMs) return cache.data;
-        const raw = JSON.parse(await fs.readFile(CONTENT_FILE, "utf8")) as Partial<StoredContent>;
-        const data = { ...EMPTY, ...raw } as StoredContent;
+        const data = normalize(JSON.parse(await fs.readFile(CONTENT_FILE, "utf8")));
         cache = { mtimeMs: stat.mtimeMs, data };
         return data;
     } catch (err) {
-        if ((err as NodeJS.ErrnoException).code === "ENOENT") return EMPTY;
+        if ((err as NodeJS.ErrnoException).code === "ENOENT") return emptyContent();
         throw err;
     }
 }
@@ -49,10 +73,10 @@ export async function readStored(): Promise<StoredContent> {
 // Ghi tuần tự (tránh hai request ghi đè lên nhau) và ghi nguyên tử (file tạm + rename).
 let writeQueue: Promise<unknown> = Promise.resolve();
 
-export function updateStored(mutate: (data: StoredContent) => StoredContent | void): Promise<StoredContent> {
+export function updateStored(mutate: (data: StoredContent) => void): Promise<StoredContent> {
     const run = async () => {
-        const current = structuredClone(await readStored());
-        const next = mutate(current) ?? current;
+        const next = structuredClone(await readStored());
+        mutate(next);
         await fs.mkdir(STORAGE_DIR, { recursive: true });
         const tmp = `${CONTENT_FILE}.${crypto.randomUUID()}.tmp`;
         await fs.writeFile(tmp, JSON.stringify(next, null, 2), "utf8");
@@ -65,7 +89,49 @@ export function updateStored(mutate: (data: StoredContent) => StoredContent | vo
     return result;
 }
 
-// ---------- chuyển bản ghi admin sang định dạng của từng mục ----------
+// ---------- bài có sẵn trong code <-> định dạng bản ghi admin ----------
+
+type AnyBuiltin = Product | Activity | ResearchProject | Partner;
+
+const BUILTIN: Record<Section, Localized<AnyBuiltin>> = {
+    products,
+    activities,
+    research: researchProjects,
+    partners,
+};
+
+function textOf(entry: AnyBuiltin) {
+    return {
+        title: "name" in entry ? entry.name : entry.title,
+        description: entry.description,
+        fullDescription: entry.fullDescription,
+        content: entry.content,
+        ...("category" in entry && { category: entry.category }),
+        ...("dateTime" in entry && { dateTime: entry.dateTime }),
+    };
+}
+
+// Bài có sẵn trong code (bản gốc, chưa áp dụng chỉnh sửa) dưới dạng bản ghi admin.
+export function getBuiltinItem(section: Section, slug: string): StoredItem | null {
+    const vi = BUILTIN[section].vi.find((e) => e.slug === slug);
+    if (!vi) return null;
+    const en = BUILTIN[section].en.find((e) => e.slug === slug) ?? vi;
+    return {
+        id: `${BUILTIN_PREFIX}${slug}`,
+        slug,
+        createdAt: "",
+        createdBy: "",
+        vi: textOf(vi),
+        en: textOf(en),
+        ...("image" in vi && vi.image && { image: vi.image }),
+        ...("logo" in vi && vi.logo && { image: vi.logo }),
+        ...("video" in vi && vi.video && { video: vi.video }),
+        ...("gallery" in vi && vi.gallery?.length && { gallery: vi.gallery }),
+        ...("status" in vi && { status: vi.status }),
+    };
+}
+
+// ---------- bản ghi admin -> định dạng hiển thị của từng mục ----------
 
 function toProduct(item: StoredItem, lang: Language): Product {
     const t = item[lang];
@@ -92,6 +158,7 @@ function toActivity(item: StoredItem, lang: Language): Activity {
         content: t.content,
         dateTime: t.dateTime ?? "",
         image: item.image,
+        gallery: item.gallery ?? [],
     };
 }
 
@@ -122,44 +189,55 @@ function toPartner(item: StoredItem, lang: Language): Partner {
     };
 }
 
-function merge<T>(
-    base: Localized<T>,
-    stored: StoredItem[],
-    convert: (item: StoredItem, lang: Language) => T,
-    position: "start" | "end",
-): Localized<T> {
-    // Bản ghi mới nhất đứng trước.
-    const newestFirst = [...stored].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    const build = (lang: Language) => {
-        const added = (position === "end" ? [...newestFirst].reverse() : newestFirst).map((i) => convert(i, lang));
-        return position === "start" ? [...added, ...base[lang]] : [...base[lang], ...added];
-    };
-    return { vi: build("vi"), en: build("en") };
-}
-
-// Toàn bộ nội dung website = dữ liệu trong code + dữ liệu admin đăng lên.
 // Sản phẩm mới nối vào cuối (giữ nguyên 4 sản phẩm chọn sẵn ở trang chủ);
 // hoạt động, nghiên cứu, đối tác mới lên đầu danh sách.
+const NEW_ITEMS_POSITION: Record<Section, "start" | "end"> = {
+    products: "end",
+    activities: "start",
+    research: "start",
+    partners: "start",
+};
+
+// Danh sách bài của một mục theo đúng thứ tự hiển thị, kèm trạng thái cho trang quản trị.
+export function buildEntries(section: Section, stored: StoredContent): AdminEntry[] {
+    const hidden = new Set(stored.hidden[section]);
+    const builtin: AdminEntry[] = BUILTIN[section].vi.map((entry) => {
+        const override = stored.overrides[section][entry.slug];
+        return {
+            source: "builtin",
+            edited: Boolean(override),
+            hidden: hidden.has(entry.slug),
+            item: override ?? getBuiltinItem(section, entry.slug)!,
+        };
+    });
+    const custom: AdminEntry[] = [...stored.items[section]]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map((item) => ({ source: "custom", edited: false, hidden: false, item }));
+    return NEW_ITEMS_POSITION[section] === "end" ? [...builtin, ...[...custom].reverse()] : [...custom, ...builtin];
+}
+
+function visible<T>(section: Section, stored: StoredContent, convert: (item: StoredItem, lang: Language) => T): Localized<T> {
+    const items = buildEntries(section, stored)
+        .filter((e) => !e.hidden)
+        .map((e) => e.item);
+    return { vi: items.map((i) => convert(i, "vi")), en: items.map((i) => convert(i, "en")) };
+}
+
+// Toàn bộ nội dung website = dữ liệu trong code (đã áp dụng chỉnh sửa / ẩn) + bài admin đăng.
 export async function getSiteContent(): Promise<SiteContent> {
     const stored = await readStored();
     return {
-        products: merge(products, stored.products, toProduct, "end"),
-        activities: merge(activities, stored.activities, toActivity, "start"),
-        researchProjects: merge(researchProjects, stored.research, toResearch, "start"),
-        partners: merge(partners, stored.partners, toPartner, "start"),
+        products: visible("products", stored, toProduct),
+        activities: visible("activities", stored, toActivity),
+        researchProjects: visible("research", stored, toResearch),
+        partners: visible("partners", stored, toPartner),
     };
 }
 
-// Các slug đang dùng của một mục (cả dữ liệu trong code lẫn dữ liệu admin), để tạo slug không trùng.
+// Các slug đang dùng của một mục, để tạo slug không trùng.
 export async function getUsedSlugs(section: Section): Promise<Set<string>> {
     const stored = await readStored();
-    const base: Localized<{ slug: string }> = {
-        products,
-        activities,
-        research: researchProjects,
-        partners,
-    }[section];
-    return new Set([...base.vi, ...base.en, ...stored[section]].map((i) => i.slug));
+    return new Set([...BUILTIN[section].vi.map((e) => e.slug), ...stored.items[section].map((i) => i.slug)]);
 }
 
 export function isSection(value: string): value is Section {

@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Website AIRC
 
-## Getting Started
+Website của Trung tâm Nghiên cứu tiên tiến quốc tế về Trí tuệ nhân tạo ứng dụng (AIRC), viết bằng Next.js 16 + React 19 + Tailwind CSS 4. Có hai ngôn ngữ Việt / Anh và trang quản trị nội dung tại `/admin`.
 
-First, run the development server:
+## Chạy trên máy
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Chạy bản production (trên máy chủ):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm run start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tài khoản quản trị
 
-## Learn More
+Tài khoản không tạo được từ giao diện web, người quản lý máy chủ tạo bằng lệnh:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run admin:add -- <tên đăng nhập> <mật khẩu ít nhất 10 ký tự>   # tạo / đổi mật khẩu
+npm run admin:list                                                  # xem danh sách
+npm run admin:remove -- <tên đăng nhập>                             # xoá
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Admin đăng nhập tại `/admin` để thêm, sửa, ẩn, xoá bài trong 4 mục: Sản phẩm, Hoạt động, Nghiên cứu, Đối tác. Menu, bố cục và thiết kế không chỉnh được từ trang quản trị.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Dữ liệu được lưu ở đâu
 
-## Deploy on Vercel
+| Nội dung | Vị trí |
+| --- | --- |
+| Bài có sẵn (viết trong code) | `data/products.ts`, `data/activities.ts`, `data/research.ts`, `data/partners.ts` |
+| Chữ cố định của các trang (tiêu đề, menu, footer…) | `data/translations/` |
+| Ảnh, video có sẵn | `public/images/`, `public/videos/products/` |
+| Bài admin đăng, bản sửa, bài bị ẩn | `storage/content.json` |
+| Ảnh / video admin tải lên | `storage/uploads/` |
+| Tài khoản admin (mật khẩu đã băm) | `storage/admin-users.json` |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Thư mục `storage/` không nằm trong git.** Khi chuyển máy chủ hoặc cài lại, phải chép thư mục này sang, và nên sao lưu định kỳ. Muốn đặt ở nơi khác thì khai báo biến môi trường `AIRC_STORAGE_DIR`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Trang quản trị ghi file lên ổ đĩa, nên website phải chạy trên máy chủ có ổ đĩa lưu lâu dài (VPS, máy chủ riêng với `npm run start`). Các nền tảng xoá ổ đĩa sau mỗi lần chạy như Vercel sẽ làm mất bài đăng.
+
+Các video lớn `Invoice.mp4` và `VQA.mp4` không đưa lên git (xem `.gitignore`), cần chép tay vào `public/videos/products/` trên máy chủ.
+
+## Cấu trúc thư mục
+
+```
+app/                    Các trang (App Router)
+  admin/                Trang quản trị (đăng nhập, quản lý nội dung)
+  api/admin/            API đăng nhập, thêm / sửa / ẩn / xoá bài
+  uploads/[...path]/    Phục vụ ảnh / video admin tải lên (hỗ trợ tua video)
+components/
+  admin/                Giao diện trang quản trị
+  cards/                Thẻ sản phẩm / hoạt động / nghiên cứu / đối tác (+ card-shell: vỏ chung)
+  home/                 Các khối của trang chủ
+  layout/               Menu, footer
+  ui/                   Thành phần dùng chung: tiêu đề trang, bố cục trang chi tiết, hiệu ứng
+context/                Ngôn ngữ đang chọn, nội dung website
+data/                   Nội dung có sẵn và chữ cố định (hai ngôn ngữ)
+lib/content/            Kiểu dữ liệu, đọc / ghi storage, gộp nội dung có sẵn với nội dung admin
+lib/admin/              Đăng nhập, kiểm tra form, lưu file tải lên
+scripts/                Lệnh quản lý tài khoản admin
+```
+
+## Thêm sản phẩm bằng code
+
+Thêm một mục vào cả hai danh sách `en` và `vi` trong `data/products.ts` (cùng `slug`), ảnh đặt ở `public/images/`, video (nếu có) ở `public/videos/products/` với tên không dấu, không khoảng trắng. Trang chủ chỉ hiện 4 sản phẩm tiêu biểu (xem `components/home/products-preview.tsx`); trang Sản phẩm hiện tất cả.

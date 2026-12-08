@@ -1,42 +1,50 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
-
-type Language = "en" | "vi";
+import { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
+import type { Language } from "@/lib/content/types";
 
 type LanguageContextType = {
     language: Language;
     setLanguage: (lang: Language) => void;
 };
 
+const STORAGE_KEY = "airc-language";
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export function LanguageProvider({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
-    // Mặc định tiếng Việt để khách lần đầu không thấy trang nháy từ tiếng Anh sang tiếng Việt.
-    const [language, setLanguage] = useState<Language>("vi");
+// Ngôn ngữ lưu trong localStorage; mặc định tiếng Việt.
+// Dùng useSyncExternalStore để đọc localStorage đúng cách (không nháy, đồng bộ giữa các tab).
+const listeners = new Set<() => void>();
 
-    useEffect(() => {
-        const savedLanguage = localStorage.getItem("airc-language") as Language | null;
+function subscribe(callback: () => void) {
+    listeners.add(callback);
+    window.addEventListener("storage", callback);
+    return () => {
+        listeners.delete(callback);
+        window.removeEventListener("storage", callback);
+    };
+}
 
-        if (savedLanguage === "en" || savedLanguage === "vi") {
-            setLanguage(savedLanguage);
-        }
+function getSnapshot(): Language {
+    return localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "vi";
+}
+
+function getServerSnapshot(): Language {
+    return "vi";
+}
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+    const language = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+    const setLanguage = useCallback((lang: Language) => {
+        localStorage.setItem(STORAGE_KEY, lang);
+        listeners.forEach((notify) => notify());
     }, []);
 
     useEffect(() => {
-        localStorage.setItem("airc-language", language);
         document.documentElement.lang = language;
     }, [language]);
 
-    return (
-        <LanguageContext.Provider value={{ language, setLanguage }}>
-            {children}
-        </LanguageContext.Provider>
-    );
+    return <LanguageContext.Provider value={{ language, setLanguage }}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {

@@ -17,3 +17,16 @@ export const researchPageTranslations = {
             "Cái nhìn chi tiết hơn về những hướng nghiên cứu trọng điểm được AIRC theo đuổi.",
     },
 };
+// Nhãn trạng thái nghiên cứu, dùng ở thẻ, trang chi tiết và trang quản trị.
+export const researchStatusLabels = {
+    en: {
+        published: "Published",
+        under_review: "Under Review",
+        ongoing: "Ongoing",
+    },
+    vi: {
+        published: "Đã công bố",
+        under_review: "Đang review",
+        ongoing: "Đang nghiên cứu",
+    },
+} as const;

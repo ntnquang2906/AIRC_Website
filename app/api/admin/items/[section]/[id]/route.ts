@@ -1,33 +1,142 @@
+// Sửa / ẩn / xoá / khôi phục một bài.
+// id là UUID với bài admin đăng, hoặc "builtin:<slug>" với bài có sẵn trong code.
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getCurrentAdmin, isSameOrigin } from "@/lib/admin/auth";
+import { handleSaveError, jsonError, publicUrl, requireAdmin } from "@/lib/admin/guard";
+import { applyMedia, parseText } from "@/lib/admin/item-form";
 import { deleteUpload } from "@/lib/admin/uploads";
-import { isSection, updateStored } from "@/lib/content/store";
-import type { StoredItem } from "@/lib/content/types";
+import { getBuiltinItem, isSection, readStored, updateStored } from "@/lib/content/store";
+import { BUILTIN_PREFIX, type Section, type StoredContent, type StoredItem } from "@/lib/content/types";
 
-export async function DELETE(req: Request, { params }: { params: Promise<{ section: string; id: string }> }) {
-    if (!isSameOrigin(req)) {
-        return NextResponse.json({ message: "Yêu cầu không hợp lệ." }, { status: 403 });
+type Params = { params: Promise<{ section: string; id: string }> };
+
+type Target =
+    | { kind: "builtin"; section: Section; slug: string; original: StoredItem }
+    | { kind: "custom"; section: Section; id: string };
+
+async function resolveTarget({ params }: Params): Promise<Target | NextResponse> {
+    const { section, id: rawId } = await params;
+    const id = decodeURIComponent(rawId);
+    if (!isSection(section)) return jsonError("Mục không hợp lệ.", 400);
+    if (id.startsWith(BUILTIN_PREFIX)) {
+        const slug = id.slice(BUILTIN_PREFIX.length);
+        const original = getBuiltinItem(section, slug);
+        if (!original) return jsonError("Không tìm thấy bài này.", 404);
+        return { kind: "builtin", section, slug, original };
     }
-    if (!(await getCurrentAdmin())) {
-        return NextResponse.json({ message: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại." }, { status: 401 });
+    return { kind: "custom", section, id };
+}
+
+// Bản hiện tại của bài (đã áp dụng chỉnh sửa nếu có).
+function currentItem(target: Target, data: StoredContent): StoredItem | undefined {
+    return target.kind === "builtin"
+        ? (data.overrides[target.section][target.slug] ?? target.original)
+        : data.items[target.section].find((i) => i.id === target.id);
+}
+
+function mediaOf(item: StoredItem | undefined): string[] {
+    return [item?.image, item?.video, ...(item?.gallery ?? [])].filter((v): v is string => Boolean(v));
+}
+
+/** Sửa nội dung (multipart/form-data, cùng các trường như form thêm mới). */
+export async function PUT(req: Request, ctx: Params) {
+    const admin = await requireAdmin(req);
+    if (admin instanceof NextResponse) return admin;
+    const target = await resolveTarget(ctx);
+    if (target instanceof NextResponse) return target;
+
+    try {
+        const form = await req.formData();
+        const current = currentItem(target, await readStored());
+        if (!current) return jsonError("Không tìm thấy bài này (có thể đã bị xoá).", 404);
+
+        const { vi, en, status } = parseText(form, target.section);
+        const { image, video, gallery, obsolete } = await applyMedia(form, target.section, current);
+
+        // Giữ nguyên id, slug (đường dẫn), ngày tạo; chỉ thay nội dung và media.
+        const updated: StoredItem = {
+            id: current.id,
+            slug: current.slug,
+            createdAt: current.createdAt,
+            createdBy: current.createdBy,
+            updatedAt: new Date().toISOString(),
+            updatedBy: admin.username,
+            vi,
+            en,
+            ...(image && { image }),
+            ...(video && { video }),
+            ...(gallery && { gallery }),
+            ...(status && { status }),
+        };
+
+        await updateStored((data) => {
+            if (target.kind === "builtin") {
+                data.overrides[target.section][target.slug] = updated;
+            } else {
+                data.items[target.section] = data.items[target.section].map((i) => (i.id === target.id ? updated : i));
+            }
+        });
+        // File cũ bị thay / xoá (chỉ xoá file admin tải lên, không đụng ảnh gốc trong public/).
+        await Promise.all(obsolete.map(deleteUpload));
+        revalidatePath("/", "layout");
+        return NextResponse.json({ ok: true, url: publicUrl(target.section, current.slug) });
+    } catch (err) {
+        return handleSaveError(err, "Admin update item");
+    }
+}
+
+/**
+ * Bài admin đăng: xoá hẳn (kèm ảnh / video).
+ * Bài có sẵn trong code: chỉ ẩn khỏi website (có thể hiện lại).
+ */
+export async function DELETE(req: Request, ctx: Params) {
+    const admin = await requireAdmin(req);
+    if (admin instanceof NextResponse) return admin;
+    const target = await resolveTarget(ctx);
+    if (target instanceof NextResponse) return target;
+
+    if (target.kind === "builtin") {
+        await updateStored((data) => {
+            const hidden = new Set(data.hidden[target.section]).add(target.slug);
+            data.hidden[target.section] = [...hidden];
+        });
+    } else {
+        let removed: StoredItem | undefined;
+        await updateStored((data) => {
+            removed = data.items[target.section].find((i) => i.id === target.id);
+            data.items[target.section] = data.items[target.section].filter((i) => i.id !== target.id);
+        });
+        if (!removed) return jsonError("Không tìm thấy bài này (có thể đã bị xoá).", 404);
+        await Promise.all(mediaOf(removed).map(deleteUpload));
     }
 
-    const { section, id } = await params;
-    if (!isSection(section)) {
-        return NextResponse.json({ message: "Mục không hợp lệ." }, { status: 400 });
-    }
+    revalidatePath("/", "layout");
+    return NextResponse.json({ ok: true });
+}
 
-    let removed: StoredItem | undefined;
+/** Bài có sẵn: { action: "show" } hiện lại; { action: "reset" } bỏ mọi chỉnh sửa, về bản gốc. */
+export async function PATCH(req: Request, ctx: Params) {
+    const admin = await requireAdmin(req);
+    if (admin instanceof NextResponse) return admin;
+    const target = await resolveTarget(ctx);
+    if (target instanceof NextResponse) return target;
+    if (target.kind !== "builtin") return jsonError("Thao tác này chỉ dùng cho bài có sẵn.", 400);
+
+    const { action } = (await req.json().catch(() => ({}))) as { action?: string };
+    if (action !== "show" && action !== "reset") return jsonError("Thao tác không hợp lệ.", 400);
+
+    let dropped: StoredItem | undefined;
     await updateStored((data) => {
-        removed = data[section].find((item) => item.id === id);
-        data[section] = data[section].filter((item) => item.id !== id);
+        if (action === "show") {
+            data.hidden[target.section] = data.hidden[target.section].filter((s) => s !== target.slug);
+        } else {
+            dropped = data.overrides[target.section][target.slug];
+            delete data.overrides[target.section][target.slug];
+        }
     });
-    if (!removed) {
-        return NextResponse.json({ message: "Không tìm thấy bài này (có thể đã bị xoá)." }, { status: 404 });
-    }
+    // Về bản gốc: xoá ảnh / video đã tải lên cho bản sửa.
+    if (dropped) await Promise.all(mediaOf(dropped).map(deleteUpload));
 
-    await Promise.all([deleteUpload(removed.image), deleteUpload(removed.video)]);
     revalidatePath("/", "layout");
     return NextResponse.json({ ok: true });
 }

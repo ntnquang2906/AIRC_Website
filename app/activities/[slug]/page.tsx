@@ -1,124 +1,37 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import { notFound, useParams } from "next/navigation";
+import DetailLayout, { useDetailItem } from "@/components/ui/detail-layout";
+import ImageCarousel from "@/components/ui/image-carousel";
 import { useContent } from "@/context/content-context";
-import { useLanguage } from "@/context/language-context";
 
-const detailTranslations = {
-    en: {
-        back: "← Back to Activities",
-        title: "Detailed Information",
-        overview: "Activity Overview",
-        name: "Activity Name",
-        dateTime: "Date and Time",
-        summary: "Summary",
-    },
-    vi: {
-        back: "← Quay lại Hoạt động",
-        title: "Thông tin chi tiết",
-        overview: "Tổng quan hoạt động",
-        name: "Tên hoạt động",
-        dateTime: "Ngày và thời gian",
-        summary: "Tóm tắt",
-    },
+const labels = {
+    en: { back: "Back to Activities", overview: "Activity Overview", name: "Activity Name", dateTime: "Date and Time" },
+    vi: { back: "Quay lại Hoạt động", overview: "Tổng quan hoạt động", name: "Tên hoạt động", dateTime: "Ngày và thời gian" },
 };
 
 export default function ActivityDetailPage() {
-    const params = useParams();
-    const { language } = useLanguage();
     const { activities } = useContent();
+    const { item: activity, language } = useDetailItem(activities);
+    const t = labels[language];
 
-    const slug = params.slug as string;
-    const activity = activities[language].find((item) => item.slug === slug);
-    const t = detailTranslations[language];
-
-    if (!activity) {
-        notFound();
-    }
+    // Ảnh sự kiện (ảnh trên thẻ) đứng đầu, sau đó là các ảnh phụ.
+    const images = [...new Set([activity.image, ...(activity.gallery ?? [])].filter((src): src is string => Boolean(src)))];
 
     return (
-        <div className="bg-white">
-
-            <section className="page-hero bg-red-50">
-                <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16 md:py-20">
-                    <Link
-                        href="/activities"
-                        className="inline-block rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 sm:px-4 sm:py-2 sm:text-sm"
-                    >
-                        {t.back}
-                    </Link>
-
-                    {activity.image && (
-                        <div className="relative mt-6 h-48 w-full overflow-hidden rounded-2xl sm:mt-8 sm:h-64 sm:rounded-3xl md:h-[420px]">
-                            <Image
-                                src={activity.image}
-                                alt={activity.title}
-                                fill
-                                priority
-                                className="object-cover"
-                            />
-                        </div>
-                    )}
-
-                    <h1 className="animate-fade-up mt-6 text-3xl font-semibold text-gray-950 sm:mt-8 sm:text-4xl md:text-5xl lg:text-6xl">
-                        {activity.title}
-                    </h1>
-
-                    <p className="animate-fade-up [animation-delay:150ms] mt-4 text-base leading-7 text-gray-600 sm:mt-6 sm:text-lg sm:leading-8">
-                        {activity.fullDescription}
-                    </p>
-                </div>
-            </section>
-
-            <section className="bg-white">
-                <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16 md:py-20">
-                    <div className="grid gap-10 md:grid-cols-[1.3fr_0.7fr] md:items-start md:gap-12">
-                        <div>
-                            <h2 className="text-2xl font-semibold text-gray-950 sm:text-3xl">
-                                {t.title}
-                            </h2>
-
-                            <div className="mt-6 space-y-5 text-base leading-7 text-gray-700 sm:mt-8 sm:text-lg sm:leading-8">
-                                {activity.content.map((paragraph, index) => (
-                                    <p key={index}>{paragraph}</p>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="self-start rounded-2xl bg-red-50 p-5 sm:p-6 md:p-8">
-                            <h3 className="text-xl font-semibold text-gray-950 sm:text-2xl">
-                                {t.overview}
-                            </h3>
-
-                            <div className="mt-4 space-y-4 text-gray-700 sm:mt-6">
-                                <div>
-                                    <p className="text-xs font-medium uppercase tracking-wide text-red-700 sm:text-sm">
-                                        {t.name}
-                                    </p>
-                                    <p className="mt-1 text-base sm:text-lg">{activity.title}</p>
-                                </div>
-
-                                <div>
-                                    <p className="text-xs font-medium uppercase tracking-wide text-red-700 sm:text-sm">
-                                        {t.dateTime}
-                                    </p>
-                                    <p className="mt-1 text-base sm:text-lg">{activity.dateTime}</p>
-                                </div>
-
-                                <div>
-                                    <p className="text-xs font-medium uppercase tracking-wide text-red-700 sm:text-sm">
-                                        {t.summary}
-                                    </p>
-                                    <p className="mt-1 text-base sm:text-lg">{activity.description}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-        </div>
+        <DetailLayout
+            back={{ href: "/activities", label: t.back }}
+            media={images.length ? <ImageCarousel images={images} alt={activity.title} /> : null}
+            title={activity.title}
+            intro={activity.fullDescription}
+            content={activity.content}
+            overview={{
+                title: t.overview,
+                rows: [
+                    { label: t.name, value: activity.title },
+                    { label: t.dateTime, value: activity.dateTime },
+                ],
+            }}
+            summary={activity.description}
+        />
     );
 }

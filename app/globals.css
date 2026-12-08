@@ -130,6 +130,13 @@ body {
 .animate-float { animation: float-y 5s ease-in-out infinite; }
 .animate-float-slow { animation: float-slow 9s ease-in-out infinite; }
 
+/* Thanh đếm thời gian tự đổi ảnh của khung ảnh trượt (thời lượng đặt bằng style) */
+@keyframes carousel-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+.carousel-progress { width: 0; animation: carousel-progress linear forwards; }
+
 /* Tôn trọng người dùng tắt hiệu ứng chuyển động trong hệ điều hành */
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] {

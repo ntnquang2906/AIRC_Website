@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/components/ui/page-header";
 import SectionHeading from "@/components/ui/section-heading";
 import ProductCard from "@/components/cards/product-card";
 import { useContent } from "@/context/content-context";
@@ -17,16 +18,7 @@ export default function ProductsPage() {
     return (
         <div className="bg-white">
 
-            <section className="page-hero bg-red-50">
-                <div className="mx-auto max-w-[1200px] px-4 py-16 text-center sm:px-6 sm:py-20">
-                    <h1 className="animate-fade-up text-3xl font-semibold text-gray-950 sm:text-4xl md:text-5xl lg:text-6xl">
-                        {t.pageTitle}
-                    </h1>
-                    <p className="animate-fade-up [animation-delay:150ms] mx-auto mt-4 max-w-3xl text-base leading-7 text-gray-600 sm:mt-6 sm:text-lg sm:leading-8">
-                        {t.pageDescription}
-                    </p>
-                </div>
-            </section>
+            <PageHeader title={t.pageTitle} description={t.pageDescription} />
 
             <section className="bg-white">
                 <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-20">

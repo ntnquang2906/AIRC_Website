@@ -27,6 +27,8 @@ export type Activity = {
     content: string[];
     dateTime: string;
     image?: string;
+    /** Ảnh phụ: chỉ hiện ở trang chi tiết (khung ảnh trượt), không hiện trên thẻ */
+    gallery?: string[];
 };
 
 export type ResearchProject = {
@@ -75,11 +77,36 @@ export type StoredItem = {
     slug: string;
     createdAt: string;
     createdBy: string;
+    updatedAt?: string;
+    updatedBy?: string;
     vi: LocalizedText;
     en: LocalizedText;
     image?: string;
     video?: string;
+    /** Ảnh phụ của hoạt động (trang chi tiết) */
+    gallery?: string[];
     status?: ResearchStatus;
 };
 
-export type StoredContent = Record<Section, StoredItem[]>;
+// Nội dung admin quản lý (storage/content.json):
+// - items: bài admin tự đăng
+// - overrides: bản đã sửa của bài có sẵn trong code (theo slug), đè lên bản gốc
+// - hidden: slug các bài có sẵn đã bị ẩn khỏi website
+export type StoredContent = {
+    items: Record<Section, StoredItem[]>;
+    overrides: Record<Section, Record<string, StoredItem>>;
+    hidden: Record<Section, string[]>;
+};
+
+// Một dòng trong danh sách bài ở trang quản trị.
+export type AdminEntry = {
+    /** builtin: có sẵn trong code; custom: admin đăng */
+    source: "builtin" | "custom";
+    /** Bài có sẵn đã được sửa (có thể khôi phục bản gốc) */
+    edited: boolean;
+    hidden: boolean;
+    item: StoredItem;
+};
+
+// Mã của bài có sẵn trong code dùng trong URL API: "builtin:<slug>".
+export const BUILTIN_PREFIX = "builtin:";

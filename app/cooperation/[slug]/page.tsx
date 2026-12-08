@@ -1,109 +1,34 @@
 "use client";
 
-import Link from "next/link";
-import { notFound, useParams } from "next/navigation";
+import Image from "next/image";
+import DetailLayout, { useDetailItem } from "@/components/ui/detail-layout";
 import { useContent } from "@/context/content-context";
-import { useLanguage } from "@/context/language-context";
 
-const detailTranslations = {
-    en: {
-        back: "← Back to Cooperation",
-        title: "Detailed Information",
-        overview: "Partnership Overview",
-        name: "Partner Name",
-        slug: "Slug",
-        summary: "Summary",
-    },
-    vi: {
-        back: "← Quay lại Hợp tác",
-        title: "Thông tin chi tiết",
-        overview: "Tổng quan đối tác",
-        name: "Tên đối tác",
-        slug: "Đường dẫn",
-        summary: "Tóm tắt",
-    },
+const labels = {
+    en: { back: "Back to Cooperation", overview: "Partnership Overview", name: "Partner Name" },
+    vi: { back: "Quay lại Hợp tác", overview: "Tổng quan đối tác", name: "Tên đối tác" },
 };
 
 export default function CooperationDetailPage() {
-    const params = useParams();
-    const { language } = useLanguage();
     const { partners } = useContent();
+    const { item: partner, language } = useDetailItem(partners);
+    const t = labels[language];
 
-    const slug = params.slug as string;
-    const partner = partners[language].find((item) => item.slug === slug);
-    const t = detailTranslations[language];
-
-    if (!partner) {
-        notFound();
-    }
+    const media = partner.logo ? (
+        <div className="relative h-28 w-56 rounded-2xl bg-white shadow-sm">
+            <Image src={partner.logo} alt={partner.name} fill sizes="224px" className="object-contain p-4" />
+        </div>
+    ) : null;
 
     return (
-        <div className="bg-white">
-
-            <section className="page-hero bg-red-50">
-                <div className="mx-auto max-w-5xl px-6 py-20">
-                    <Link
-                        href="/cooperation"
-                        className="inline-block rounded-full border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-100"
-                    >
-                        {t.back}
-                    </Link>
-
-                    <h1 className="animate-fade-up mt-8 text-5xl font-semibold text-gray-950 md:text-6xl">
-                        {partner.name}
-                    </h1>
-
-                    <p className="animate-fade-up [animation-delay:150ms] mt-6 text-xl leading-8 text-gray-600">
-                        {partner.fullDescription}
-                    </p>
-                </div>
-            </section>
-
-            <section className="bg-white">
-                <div className="mx-auto grid max-w-5xl gap-12 px-6 py-20 md:grid-cols-[1.3fr_0.7fr]">
-                    <div>
-                        <h2 className="text-3xl font-semibold text-gray-950">
-                            {t.title}
-                        </h2>
-
-                        <div className="mt-8 space-y-6 text-lg leading-8 text-gray-700">
-                            {partner.content.map((paragraph, index) => (
-                                <p key={index}>{paragraph}</p>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="rounded-3xl bg-red-50 p-8">
-                        <h3 className="text-2xl font-semibold text-gray-950">
-                            {t.overview}
-                        </h3>
-
-                        <div className="mt-6 space-y-4 text-gray-700">
-                            <div>
-                                <p className="text-sm font-medium uppercase tracking-wide text-red-700">
-                                    {t.name}
-                                </p>
-                                <p className="mt-1 text-lg">{partner.name}</p>
-                            </div>
-
-                            <div>
-                                <p className="text-sm font-medium uppercase tracking-wide text-red-700">
-                                    {t.slug}
-                                </p>
-                                <p className="mt-1 text-lg">{partner.slug}</p>
-                            </div>
-
-                            <div>
-                                <p className="text-sm font-medium uppercase tracking-wide text-red-700">
-                                    {t.summary}
-                                </p>
-                                <p className="mt-1 text-lg">{partner.description}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-        </div>
+        <DetailLayout
+            back={{ href: "/cooperation", label: t.back }}
+            media={media}
+            title={partner.name}
+            intro={partner.fullDescription}
+            content={partner.content}
+            overview={{ title: t.overview, rows: [{ label: t.name, value: partner.name }] }}
+            summary={partner.description}
+        />
     );
 }
