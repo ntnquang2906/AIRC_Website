@@ -1,13 +1,20 @@
 "use client";
 
 import PageHeader from "@/components/ui/page-header";
+import ImageCarousel from "@/components/ui/image-carousel";
+import { useContent } from "@/context/content-context";
 import { useLanguage } from "@/context/language-context";
 import { aboutTranslations } from "@/data/translations/about";
-import Image from "next/image";
 
 export default function AboutPage() {
     const { language } = useLanguage();
     const t = aboutTranslations[language];
+    const { activities } = useContent();
+
+    // Ảnh của mọi hoạt động (ảnh chính + ảnh phụ), mới nhất trước.
+    const images = [
+        ...new Set(activities[language].flatMap((a) => [a.image, ...(a.gallery ?? [])]).filter((src): src is string => Boolean(src))),
+    ];
 
     return (
         <div className="bg-white">
@@ -32,18 +39,14 @@ export default function AboutPage() {
                         </p>
                     </div>
 
-                    <div className="flex items-center justify-center">
-                        {/* Ảnh nhóm rất ngang: cắt bớt phần trần (khung thấp hơn ảnh gốc 960×441, căn theo đáy) */}
-                        <div className="relative aspect-[960/340] w-full overflow-hidden rounded-2xl shadow-xl md:rounded-3xl">
-                            <Image
-                                src="/images/lab_pic.jpg"
-                                alt="AIRC About"
-                                fill
-                                sizes="(min-width: 768px) 50vw, 100vw"
-                                className="object-cover object-bottom"
-                            />
-                        </div>
-                    </div>
+                    {/* Ảnh các hoạt động của trung tâm, tự đổi lần lượt (chỉ ảnh, không số đếm / chú thích) */}
+                    <ImageCarousel
+                        bare
+                        images={images}
+                        alt={language === "vi" ? "Hoạt động của AIRC" : "AIRC activities"}
+                        className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-xl md:rounded-3xl"
+                        sizes="(min-width: 768px) 600px, 100vw"
+                    />
                 </div>
             </section>
 

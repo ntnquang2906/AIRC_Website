@@ -6,15 +6,33 @@ import { useLanguage } from "@/context/language-context";
 import { mediaFrameClass } from "./detail-layout";
 
 const AUTOPLAY_MS = 5000;
+/** Nhiều ảnh hơn số này thì bỏ dãy chấm (chỉ giữ bộ đếm "n / tổng"). */
+const MAX_DOTS = 12;
 
 const labels = {
     en: { next: "Next image", prev: "Previous image", goTo: "Go to image", of: "of" },
     vi: { next: "Ảnh tiếp theo", prev: "Ảnh trước", goTo: "Xem ảnh", of: "/" },
 };
 
-// Khung ảnh trượt ở trang chi tiết: bấm vào ảnh để sang ảnh kế, tự đổi ảnh sau 5 giây.
-// Chỉ có một ảnh thì hiện như ảnh tĩnh.
-export default function ImageCarousel({ images, alt }: { images: string[]; alt: string }) {
+type ImageCarouselProps = {
+    images: string[];
+    alt: string;
+    /** Lớp của khung (mặc định: khung media của trang chi tiết) */
+    className?: string;
+    sizes?: string;
+    /** Chỉ chạy ảnh: ẩn bộ đếm, chấm, mũi tên, thanh thời gian (vẫn tự đổi ảnh và bấm để sang ảnh kế) */
+    bare?: boolean;
+};
+
+// Khung ảnh trượt: bấm vào ảnh để sang ảnh kế, tự đổi ảnh sau 5 giây.
+// Chỉ có một ảnh thì hiện như ảnh tĩnh. Chỉ tải ảnh đang hiện và hai ảnh kề bên (danh sách dài vẫn nhẹ).
+export default function ImageCarousel({
+    images,
+    alt,
+    className = mediaFrameClass,
+    sizes = "(min-width: 1024px) 1024px, 100vw",
+    bare = false,
+}: ImageCarouselProps) {
     const { language } = useLanguage();
     const t = labels[language];
     const [index, setIndex] = useState(0);
@@ -32,8 +50,8 @@ export default function ImageCarousel({ images, alt }: { images: string[]; alt: 
 
     if (count === 1) {
         return (
-            <div className={mediaFrameClass}>
-                <Image src={images[0]} alt={alt} fill priority sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" />
+            <div className={className}>
+                <Image src={images[0]} alt={alt} fill priority sizes={sizes} className="object-cover" />
             </div>
         );
     }
@@ -41,8 +59,12 @@ export default function ImageCarousel({ images, alt }: { images: string[]; alt: 
     const go = (next: number) => setIndex((next + count) % count);
 
     return (
-        <div className={`${mediaFrameClass} group bg-gray-900`} role="group" aria-roledescription="carousel" aria-label={alt}>
-            {images.map((src, i) => (
+        <div className={`${className} group bg-gray-900`} role="group" aria-roledescription="carousel" aria-label={alt}>
+            {images.map((src, i) => {
+                // Ảnh trước / sau vẫn gắn vào trang để hiệu ứng mờ dần mượt và ảnh kế được tải sẵn.
+                const near = i === current || i === (current + 1) % count || i === (current - 1 + count) % count;
+                if (!near) return null;
+                return (
                 <div
                     key={src}
                     aria-hidden={i !== current}
@@ -53,15 +75,18 @@ export default function ImageCarousel({ images, alt }: { images: string[]; alt: 
                         alt={`${alt} (${i + 1}/${count})`}
                         fill
                         priority={i === 0}
-                        sizes="(min-width: 1024px) 1024px, 100vw"
+                        sizes={sizes}
                         className="object-cover"
                     />
                 </div>
-            ))}
+                );
+            })}
 
             {/* Bấm vào bất kỳ đâu trên ảnh để sang ảnh kế */}
             <button type="button" onClick={() => go(current + 1)} aria-label={t.next} className="absolute inset-0 z-10 cursor-pointer" />
 
+            {!bare && (
+                <>
             <ArrowButton side="left" label={t.prev} onClick={() => go(current - 1)} />
             <ArrowButton side="right" label={t.next} onClick={() => go(current + 1)} />
 
@@ -69,6 +94,7 @@ export default function ImageCarousel({ images, alt }: { images: string[]; alt: 
                 {current + 1} {t.of} {count}
             </div>
 
+            {count <= MAX_DOTS && (
             <div className="absolute inset-x-0 bottom-0 z-20 flex justify-center gap-1.5 bg-gradient-to-t from-black/50 to-transparent pb-3 pt-8 sm:gap-2 sm:pb-4">
                 {images.map((src, i) => (
                     <button
@@ -81,11 +107,14 @@ export default function ImageCarousel({ images, alt }: { images: string[]; alt: 
                     />
                 ))}
             </div>
+            )}
 
             {/* Thanh đếm 5 giây: chạy lại mỗi khi đổi ảnh */}
             <div className="absolute inset-x-0 bottom-0 z-20 h-0.5 bg-white/15">
                 <div key={current} className="carousel-progress h-full bg-red-500" style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />
             </div>
+                </>
+            )}
         </div>
     );
 }
