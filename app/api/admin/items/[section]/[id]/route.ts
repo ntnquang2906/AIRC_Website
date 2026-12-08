@@ -100,6 +100,8 @@ export async function DELETE(req: Request, ctx: Params) {
         await updateStored((data) => {
             const hidden = new Set(data.hidden[target.section]).add(target.slug);
             data.hidden[target.section] = [...hidden];
+            // Ẩn thì bỏ ghim, để khi hiện lại không vượt quá số bài ghim tối đa.
+            if (PIN_LIMITS[target.section] !== undefined) data.pins[target.section][`${BUILTIN_PREFIX}${target.slug}`] = false;
         });
     } else {
         let removed: StoredItem | undefined;

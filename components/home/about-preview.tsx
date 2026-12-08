@@ -46,6 +46,9 @@ function CountUp({ value, suffix = "" }: { value: number; suffix?: string }) {
     );
 }
 
+// Năm thành lập trung tâm: số "Năm kinh nghiệm" tự tăng mỗi năm (2026 → 3, 2027 → 4, ...).
+const FOUNDED_YEAR = 2023;
+
 export default function AboutPreview() {
     const { language } = useLanguage();
     const t = homeTranslations[language].about;
@@ -53,7 +56,7 @@ export default function AboutPreview() {
     const stats = [
         { value: 100, label: t.stats.members },
         { value: 10, label: t.stats.projects },
-        { value: 3, label: t.stats.experience },
+        { value: Math.max(new Date().getFullYear() - FOUNDED_YEAR, 1), label: t.stats.experience },
     ];
 
     return (
