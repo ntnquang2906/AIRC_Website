@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { AdminEntry, Section } from "@/lib/content/types";
+import { formatDate } from "@/lib/content/date";
+import { PIN_LIMITS, type AdminEntry, type Section } from "@/lib/content/types";
 import { SECTIONS } from "./config";
 import ItemEditor from "./item-editor";
 
@@ -42,7 +43,10 @@ export default function SectionPanel({ section, entries }: { section: Section; e
         router.refresh();
     };
 
-    const patch = (entry: AdminEntry, action: "show" | "reset", confirmText?: string) =>
+    const pinLimit = PIN_LIMITS[section];
+    const pinnedCount = entries.filter((e) => e.pinned && !e.hidden).length;
+
+    const patch = (entry: AdminEntry, action: "show" | "reset" | "pin" | "unpin", confirmText?: string) =>
         call(entry, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) }, confirmText);
 
     return (
@@ -58,6 +62,15 @@ export default function SectionPanel({ section, entries }: { section: Section; e
                 >
                     + Thêm {config.noun} mới
                 </button>
+
+                {pinLimit !== undefined && (
+                    <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
+                        <b>
+                            Ghim trang chủ: {pinnedCount}/{pinLimit}
+                        </b>{" "}
+                        · Trang chủ chỉ hiện các bài được ghim (mới nhất trước). Bấm “Ghim” / “Bỏ ghim” ở từng bài để đổi.
+                    </p>
+                )}
 
                 {entries.map((entry) => {
                     const { item } = entry;
@@ -78,6 +91,8 @@ export default function SectionPanel({ section, entries }: { section: Section; e
                                     <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
                                         {entry.source === "builtin" ? <Badge>Có sẵn</Badge> : <Badge tone="blue">Admin đăng</Badge>}
                                         {entry.edited && <Badge tone="amber">Đã sửa</Badge>}
+                                        {entry.pinned && !entry.hidden && <Badge tone="amber">📌 Trang chủ</Badge>}
+                                        {item.date && <Badge tone="gray">{formatDate(item.date, "vi")}</Badge>}
                                         {entry.hidden && <Badge tone="gray">Đang ẩn</Badge>}
                                         {item.video && <Badge tone="gray">Có video</Badge>}
                                         {item.gallery?.length ? <Badge tone="gray">+{item.gallery.length} ảnh phụ</Badge> : null}
@@ -93,6 +108,15 @@ export default function SectionPanel({ section, entries }: { section: Section; e
                                     <Link href={`${config.publicPath}/${item.slug}`} target="_blank" className="rounded-md px-2 py-1 text-gray-600 hover:bg-gray-100">
                                         Xem ↗
                                     </Link>
+                                )}
+                                {pinLimit !== undefined && !entry.hidden && (
+                                    <ActionButton
+                                        disabled={busy || (!entry.pinned && pinnedCount >= pinLimit)}
+                                        title={!entry.pinned && pinnedCount >= pinLimit ? `Đã ghim đủ ${pinLimit} bài, hãy bỏ ghim một bài khác trước` : undefined}
+                                        onClick={() => patch(entry, entry.pinned ? "unpin" : "pin")}
+                                    >
+                                        {entry.pinned ? "Bỏ ghim" : "📌 Ghim"}
+                                    </ActionButton>
                                 )}
                                 {entry.source === "builtin" && entry.hidden && (
                                     <ActionButton onClick={() => patch(entry, "show")} disabled={busy}>
@@ -178,16 +202,19 @@ function ActionButton({
     onClick,
     disabled,
     tone = "gray",
+    title,
 }: {
     children: React.ReactNode;
     onClick: () => void;
     disabled?: boolean;
     tone?: "gray" | "red";
+    title?: string;
 }) {
     return (
         <button
             onClick={onClick}
             disabled={disabled}
+            title={title}
             className={`rounded-md px-2 py-1 transition disabled:opacity-50 ${tone === "red" ? "text-red-600 hover:bg-red-50" : "text-gray-700 hover:bg-gray-100"}`}
         >
             {children}

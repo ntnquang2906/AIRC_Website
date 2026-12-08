@@ -5,6 +5,7 @@ export const researchProjects: Localized<ResearchProject> = {
         {
             id: 1,
             slug: "advanced-neural-architecture-search",
+            pinned: true,
             category: "Deep Learning",
             status: "ongoing",
             title: "Advanced Neural Architecture Search for Efficient Models",
@@ -21,6 +22,7 @@ export const researchProjects: Localized<ResearchProject> = {
         {
             id: 2,
             slug: "multilingual-language-understanding-systems",
+            pinned: true,
             category: "NLP",
             status: "published",
             title: "Multilingual Language Understanding Systems",
@@ -37,6 +39,7 @@ export const researchProjects: Localized<ResearchProject> = {
         {
             id: 3,
             slug: "real-time-object-detection-in-complex-environments",
+            pinned: true,
             category: "Computer Vision",
             status: "under_review",
             title: "Real-time Object Detection in Complex Environments",
@@ -56,6 +59,7 @@ export const researchProjects: Localized<ResearchProject> = {
         {
             id: 1,
             slug: "advanced-neural-architecture-search",
+            pinned: true,
             category: "Học sâu",
             status: "ongoing",
             title: "Tìm kiếm kiến trúc mạng nơ-ron nâng cao cho các mô hình hiệu quả",
@@ -72,6 +76,7 @@ export const researchProjects: Localized<ResearchProject> = {
         {
             id: 2,
             slug: "multilingual-language-understanding-systems",
+            pinned: true,
             category: "Xử lý ngôn ngữ tự nhiên",
             status: "published",
             title: "Hệ thống hiểu ngôn ngữ đa ngữ",
@@ -88,6 +93,7 @@ export const researchProjects: Localized<ResearchProject> = {
         {
             id: 3,
             slug: "real-time-object-detection-in-complex-environments",
+            pinned: true,
             category: "Thị giác máy tính",
             status: "under_review",
             title: "Phát hiện đối tượng thời gian thực trong môi trường phức tạp",

@@ -6,12 +6,14 @@ import ActivityCard from "@/components/cards/activity-card";
 import { useContent } from "@/context/content-context";
 import { useLanguage } from "@/context/language-context";
 import { homeTranslations } from "@/data/translations/home";
+import { PIN_LIMITS } from "@/lib/content/types";
 
 export default function ActivitiesPreview() {
     const { language } = useLanguage();
     const { activities } = useContent();
     const t = homeTranslations[language].activities;
-    const activityList = activities[language].slice(0, 4);
+    // Chỉ các bài được ghim ở trang quản trị (đã sắp xếp mới nhất trước).
+    const activityList = activities[language].filter((item) => item.pinned).slice(0, PIN_LIMITS.activities);
 
     return (
         <section className="bg-white">

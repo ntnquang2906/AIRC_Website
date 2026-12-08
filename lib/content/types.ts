@@ -10,6 +10,10 @@ export type ResearchStatus = "published" | "under_review" | "ongoing";
 export type Product = {
     id: number | string;
     slug: string;
+    /** Ngày (YYYY-MM-DD, có thể chỉ YYYY-MM hoặc YYYY): sắp xếp mới nhất lên đầu, nhóm theo năm */
+    date?: string;
+    /** Được ghim lên trang chủ */
+    pinned?: boolean;
     title: string;
     description: string;
     fullDescription: string;
@@ -21,6 +25,10 @@ export type Product = {
 export type Activity = {
     id: number | string;
     slug: string;
+    /** Ngày (YYYY-MM-DD, có thể chỉ YYYY-MM hoặc YYYY): sắp xếp mới nhất lên đầu, nhóm theo năm */
+    date?: string;
+    /** Được ghim lên trang chủ */
+    pinned?: boolean;
     title: string;
     description: string;
     fullDescription: string;
@@ -34,6 +42,10 @@ export type Activity = {
 export type ResearchProject = {
     id: number | string;
     slug: string;
+    /** Ngày (YYYY-MM-DD, có thể chỉ YYYY-MM hoặc YYYY): sắp xếp mới nhất lên đầu, nhóm theo năm */
+    date?: string;
+    /** Được ghim lên trang chủ */
+    pinned?: boolean;
     category: string;
     status: ResearchStatus;
     title: string;
@@ -45,6 +57,10 @@ export type ResearchProject = {
 export type Partner = {
     id: number | string;
     slug: string;
+    /** Ngày (YYYY-MM-DD, có thể chỉ YYYY-MM hoặc YYYY): sắp xếp mới nhất lên đầu, nhóm theo năm */
+    date?: string;
+    /** Được ghim lên trang chủ */
+    pinned?: boolean;
     name: string;
     description: string;
     fullDescription: string;
@@ -81,6 +97,8 @@ export type StoredItem = {
     updatedBy?: string;
     vi: LocalizedText;
     en: LocalizedText;
+    /** YYYY-MM-DD (bài có sẵn trong code có thể chỉ ghi YYYY-MM hoặc YYYY) */
+    date?: string;
     image?: string;
     video?: string;
     /** Ảnh phụ của hoạt động (trang chi tiết) */
@@ -92,11 +110,18 @@ export type StoredItem = {
 // - items: bài admin tự đăng
 // - overrides: bản đã sửa của bài có sẵn trong code (theo slug), đè lên bản gốc
 // - hidden: slug các bài có sẵn đã bị ẩn khỏi website
+// - pins: ghim / bỏ ghim lên trang chủ theo id bài (đè lên mặc định trong code); lưu riêng để
+//   ghim không tính là "đã sửa" và "Về bản gốc" không làm mất ghim
 export type StoredContent = {
     items: Record<Section, StoredItem[]>;
     overrides: Record<Section, Record<string, StoredItem>>;
     hidden: Record<Section, string[]>;
+    pins: Record<Section, Record<string, boolean>>;
 };
+
+// Số bài tối đa được ghim lên trang chủ (bằng số ô của khối đó trên trang chủ).
+// Mục không có ở đây thì không ghim (trang chủ hiện tất cả).
+export const PIN_LIMITS: Partial<Record<Section, number>> = { products: 4, activities: 4, research: 3 };
 
 // Một dòng trong danh sách bài ở trang quản trị.
 export type AdminEntry = {
@@ -105,6 +130,8 @@ export type AdminEntry = {
     /** Bài có sẵn đã được sửa (có thể khôi phục bản gốc) */
     edited: boolean;
     hidden: boolean;
+    /** Đang ghim lên trang chủ */
+    pinned: boolean;
     item: StoredItem;
 };
 

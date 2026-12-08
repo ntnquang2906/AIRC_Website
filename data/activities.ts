@@ -5,6 +5,8 @@ export const activities: Localized<Activity> = {
         {
             id: 1,
             slug: "icta-2025",
+            date: "2025",
+            pinned: true,
             title: "ICTA 2025 Conference",
             description:
                 "Co-organized with the Institute of Information Technology, VNU, the ICTA 2025 conference brings together researchers and experts to exchange new advances in information and communication technologies.",
@@ -21,6 +23,8 @@ export const activities: Localized<Activity> = {
         {
             id: 2,
             slug: "annual-ai-report-workshop-2025",
+            date: "2025-12",
+            pinned: true,
             title: "Annual AI Report Workshop 2025",
             description:
                 "Co-organized with the Institute of Information Technology, this workshop focuses on the Annual AI Report 2025 and key trends in artificial intelligence development.",
@@ -37,6 +41,8 @@ export const activities: Localized<Activity> = {
         {
             id: 3,
             slug: "international-womens-day-celebration",
+            date: "2026-03-08",
+            pinned: true,
             title: "International Women's Day Celebration",
             description:
                 "A meaningful event to celebrate International Women's Day and honor female staff, researchers, and colleagues of the center.",
@@ -53,6 +59,8 @@ export const activities: Localized<Activity> = {
         {
             id: 4,
             slug: "year-end-party-2025",
+            date: "2025",
+            pinned: true,
             title: "Year End Party 2025",
             description:
                 "A year-end celebration event to summarize achievements and strengthen team spirit among members of the center.",
@@ -69,6 +77,7 @@ export const activities: Localized<Activity> = {
         {
             id: 5,
             slug: "vietnam-teachers-day-celebration",
+            date: "2025-11-20",
             title: "Vietnam Teachers' Day Celebration",
             description:
                 "A commemorative event to celebrate Vietnamese Teachers' Day and express gratitude to lecturers, researchers, and mentors.",
@@ -88,6 +97,8 @@ export const activities: Localized<Activity> = {
         {
             id: 1,
             slug: "icta-2025",
+            date: "2025",
+            pinned: true,
             title: "Hội thảo ICTA 2025",
             description:
                 "Sự kiện do Trung tâm cùng Viện Công nghệ thông tin phối hợp tổ chức, quy tụ các nhà nghiên cứu và chuyên gia trao đổi về những tiến bộ mới trong công nghệ thông tin và truyền thông.",
@@ -104,6 +115,8 @@ export const activities: Localized<Activity> = {
         {
             id: 2,
             slug: "annual-ai-report-workshop-2025",
+            date: "2025-12",
+            pinned: true,
             title: "Hội thảo Báo cáo Thường niên về AI 2025",
             description:
                 "Sự kiện do Trung tâm cùng Viện Công nghệ thông tin phối hợp tổ chức, tập trung trao đổi về Báo cáo Thường niên AI 2025 và các xu hướng phát triển nổi bật của trí tuệ nhân tạo.",
@@ -120,6 +133,8 @@ export const activities: Localized<Activity> = {
         {
             id: 3,
             slug: "international-womens-day-celebration",
+            date: "2026-03-08",
+            pinned: true,
             title: "Sự kiện chúc mừng 8/3",
             description:
                 "Sự kiện ý nghĩa nhằm chúc mừng Ngày Quốc tế Phụ nữ và tôn vinh các nữ cán bộ, nhà nghiên cứu và đồng nghiệp của trung tâm.",
@@ -136,6 +151,8 @@ export const activities: Localized<Activity> = {
         {
             id: 4,
             slug: "year-end-party-2025",
+            date: "2025",
+            pinned: true,
             title: "Tiệc tất niên 2025",
             description:
                 "Sự kiện tổng kết cuối năm nhằm nhìn lại thành tựu và tăng cường tinh thần gắn kết của tập thể trung tâm.",
@@ -152,6 +169,7 @@ export const activities: Localized<Activity> = {
         {
             id: 5,
             slug: "vietnam-teachers-day-celebration",
+            date: "2025-11-20",
             title: "Sự kiện chúc mừng 20/11",
             description:
                 "Sự kiện tri ân nhân Ngày Nhà giáo Việt Nam nhằm tôn vinh các giảng viên, nhà nghiên cứu và những người làm công tác hướng dẫn, đào tạo.",

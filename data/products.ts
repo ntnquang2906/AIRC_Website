@@ -5,6 +5,8 @@ export const products: Localized<Product> = {
         {
             id: 1,
             slug: "vietnamese-question-answering",
+            date: "2025",
+            pinned: true,
             title: "Vietnamese Question Answering",
             description:
                 "A Vietnamese question answering system developed by PhD candidate Nguyen Van Nha and registered on Portal 57 of the Ministry of Science and Technology in 2025.",
@@ -21,6 +23,8 @@ export const products: Localized<Product> = {
         {
             id: 2,
             slug: "ai-commentator",
+            date: "2025-09",
+            pinned: true,
             title: "AI Commentator",
             description:
                 "A multi-module AI platform for real-time football video understanding, automatic commentary generation, and voice style replication, developed by Engineer Hoang Duc Trung’s team for AIRENA and deployed for BeIN in the United States in September 2025.",
@@ -40,6 +44,7 @@ export const products: Localized<Product> = {
         {
             id: 3,
             slug: "invoice-llm",
+            date: "2025-12",
             title: "Invoice LLM",
             description:
                 "An intelligent invoice extraction system developed by PhD candidate Nguyen Van Nha and Engineer Ngo Duc Tam for Crowe Singapore, deployed in December 2025.",
@@ -56,6 +61,8 @@ export const products: Localized<Product> = {
         {
             id: 4,
             slug: "gmed-lab-information-system",
+            date: "2024",
+            pinned: true,
             title: "GMED - Lab Information System",
             description:
                 "A laboratory information system developed by Engineer Ngo Duc Tam and team for GMED in 2024.",
@@ -71,6 +78,8 @@ export const products: Localized<Product> = {
         {
             id: 5,
             slug: "scoring-system",
+            date: "2026-08",
+            pinned: true,
             title: "Scoring System",
             description:
                 "An AI-assisted scoring system for science and technology organizations, developed by Engineer Nguyen Tien Nhat Quang for the Ministry of Science and Technology in August 2026.",
@@ -89,6 +98,7 @@ export const products: Localized<Product> = {
         {
             id: 6,
             slug: "ai-camera-system",
+            date: "2026-08",
             title: "AI Camera System",
             description:
                 "A live monitoring and automatic face recognition system with real-time data analytics, developed by Engineer Hoang Duc Trung for the Institute of Information Technology – VNU in August 2026.",
@@ -110,6 +120,8 @@ export const products: Localized<Product> = {
         {
             id: 1,
             slug: "vietnamese-question-answering",
+            date: "2025",
+            pinned: true,
             title: "Hệ thống hỏi đáp tiếng Việt",
             description:
                 "Hệ thống hỏi đáp tiếng Việt do NCS. Nguyễn Vạn Nhã thực hiện và đăng ký trên cổng 57 Bộ Khoa học và Công nghệ năm 2025.",
@@ -126,6 +138,8 @@ export const products: Localized<Product> = {
         {
             id: 2,
             slug: "ai-commentator",
+            date: "2025-09",
+            pinned: true,
             title: "Mô hình bình luận viên bóng đá ảo AI",
             description:
                 "Nền tảng AI đa mô-đun xử lý video bóng đá thời gian thực, tự động tạo bình luận và tái tạo giọng bình luận, do nhóm Kỹ sư Hoàng Đức Trung thực hiện cho AIRENA và triển khai cho BeIN tại Hoa Kỳ vào tháng 09 năm 2025.",
@@ -145,6 +159,7 @@ export const products: Localized<Product> = {
         {
             id: 3,
             slug: "invoice-llm",
+            date: "2025-12",
             title: "Hệ thống trích xuất hóa đơn thông minh",
             description:
                 "Hệ thống trích xuất hóa đơn thông minh do NCS. Nguyễn Vạn Nhã và Kỹ sư Ngô Đức Tâm thực hiện cho công ty Crowe Singapore, triển khai vào tháng 12 năm 2025.",
@@ -161,6 +176,8 @@ export const products: Localized<Product> = {
         {
             id: 4,
             slug: "gmed-lab-information-system",
+            date: "2024",
+            pinned: true,
             title: "Hệ thống quản lý thông tin xét nghiệm - LIS",
             description:
                 "Hệ thống quản lý thông tin xét nghiệm do Kỹ sư Ngô Đức Tâm và nhóm thực hiện cho công ty GMED năm 2024.",
@@ -176,6 +193,8 @@ export const products: Localized<Product> = {
         {
             id: 5,
             slug: "scoring-system",
+            date: "2026-08",
+            pinned: true,
             title: "Hệ thống chấm điểm KHCN",
             description:
                 "Hệ thống chấm điểm tổ chức khoa học và công nghệ tích hợp trí tuệ nhân tạo, do KS. Nguyễn Tiến Nhật Quang thực hiện cho Bộ Khoa học và Công nghệ vào tháng 08 năm 2026.",
@@ -194,6 +213,7 @@ export const products: Localized<Product> = {
         {
             id: 6,
             slug: "ai-camera-system",
+            date: "2026-08",
             title: "Hệ thống Camera AI",
             description:
                 "Hệ thống giám sát trực tiếp và nhận diện khuôn mặt tự động, phân tích dữ liệu theo thời gian thực, do KS. Hoàng Đức Trung thực hiện cho Viện CNTT – ĐHQGHN vào tháng 08 năm 2026.",

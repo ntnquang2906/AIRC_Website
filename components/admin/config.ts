@@ -1,6 +1,7 @@
 // Định dạng cố định của từng mục trong trang quản trị (trường nào, nhãn gì, có ảnh / video không).
 // Phải khớp với RULES trong lib/admin/item-form.ts (phía server kiểm tra lại).
 import { researchStatusLabels } from "@/data/translations/research";
+import { toDateInput } from "@/lib/content/date";
 import type { LocalizedText, ResearchStatus, Section, StoredItem } from "@/lib/content/types";
 
 export type FieldKey = "title" | "category" | "dateTime" | "description" | "fullDescription" | "content";
@@ -9,7 +10,7 @@ export type SectionConfig = {
     label: string;
     noun: string;
     publicPath: string;
-    fields: { key: FieldKey; label: string; hint?: string; rows?: number; max: number }[];
+    fields: { key: FieldKey; label: string; hint?: string; rows?: number; max: number; optional?: boolean }[];
     image?: { label: string; required: boolean; hint: string };
     video?: boolean;
     /** Ảnh phụ: chỉ hiện ở trang chi tiết (khung ảnh trượt) */
@@ -42,7 +43,13 @@ export const SECTIONS: Record<Section, SectionConfig> = {
         publicPath: "/activities",
         fields: [
             { key: "title", label: "Tên hoạt động / sự kiện", max: 200 },
-            { key: "dateTime", label: "Thời gian", hint: "Ví dụ: 15/03/2026 hoặc Tháng 3/2026", max: 80 },
+            {
+                key: "dateTime",
+                label: "Thời gian hiển thị (không bắt buộc)",
+                hint: "Chữ hiện ở mục “Ngày và thời gian”, vd. “14:00, 15/03/2026” hoặc “15–17/03/2026”. Để trống thì hiện ngày đã chọn ở trên.",
+                max: 80,
+                optional: true,
+            },
             ...COMMON_TEXT,
         ],
         image: { label: "Ảnh sự kiện", required: true, hint: "JPG/PNG/WEBP, tối đa 10MB. Ảnh ngang hiển thị đẹp nhất." },
@@ -72,11 +79,18 @@ export const STATUS_LABELS = researchStatusLabels.vi;
 
 // ---------- trạng thái form ----------
 
-export type FormState = Record<`${"vi" | "en"}_${FieldKey}`, string> & { status: ResearchStatus };
+export type FormState = Record<`${"vi" | "en"}_${FieldKey}`, string> & { date: string; status: ResearchStatus };
+
+// Hôm nay theo giờ máy người dùng, dạng YYYY-MM-DD.
+const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
 export const emptyForm = (): FormState => ({
     vi_title: "", vi_category: "", vi_dateTime: "", vi_description: "", vi_fullDescription: "", vi_content: "",
     en_title: "", en_category: "", en_dateTime: "", en_description: "", en_fullDescription: "", en_content: "",
+    date: today(),
     status: "ongoing",
 });
 
@@ -97,6 +111,7 @@ export function itemToForm(item: StoredItem): FormState {
         ...emptyForm(),
         ...langToForm("vi", item.vi),
         ...langToForm("en", item.en),
+        date: toDateInput(item.date),
         status: item.status ?? "ongoing",
     } as FormState;
 }

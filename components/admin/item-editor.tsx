@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import ProductCard from "@/components/cards/product-card";
 import ActivityCard from "@/components/cards/activity-card";
 import ResearchCard from "@/components/cards/research-card";
@@ -30,6 +30,8 @@ export default function ItemEditor({ section, entry, onCancel, onSaved }: ItemEd
     const config = SECTIONS[section];
     const formRef = useRef<HTMLFormElement>(null);
     const isEdit = entry !== null;
+    // Bài có sẵn chỉ ghi tháng / năm (vd. "2025-09"): nhắc admin chọn ngày chính xác.
+    const partialDate = entry?.item.date && entry.item.date.length < 10 ? entry.item.date : "";
 
     const [form, setForm] = useState<FormState>(() => (entry ? itemToForm(entry.item) : emptyForm()));
     const [image, setImage] = useState<Media>(() => initialMedia(entry?.item.image));
@@ -140,13 +142,30 @@ export default function ItemEditor({ section, entry, onCancel, onSaved }: ItemEd
                 <fieldset disabled={busy} className="mt-6 space-y-5">
                     <legend className="mb-4 text-sm font-semibold uppercase tracking-wide text-red-700">Tiếng Việt</legend>
                     {config.fields.map((field) => (
-                        <Field key={field.key} label={field.label} hint={field.hint} required>
-                            {field.rows ? (
-                                <textarea rows={field.rows} maxLength={field.max} required value={form[`vi_${field.key}`]} onChange={set(`vi_${field.key}`)} className={inputClass} />
-                            ) : (
-                                <input maxLength={field.max} required value={form[`vi_${field.key}`]} onChange={set(`vi_${field.key}`)} className={inputClass} />
+                        <Fragment key={field.key}>
+                            <Field label={field.label} hint={field.hint} required={!field.optional}>
+                                {field.rows ? (
+                                    <textarea rows={field.rows} maxLength={field.max} required={!field.optional} value={form[`vi_${field.key}`]} onChange={set(`vi_${field.key}`)} className={inputClass} />
+                                ) : (
+                                    <input maxLength={field.max} required={!field.optional} value={form[`vi_${field.key}`]} onChange={set(`vi_${field.key}`)} className={inputClass} />
+                                )}
+                            </Field>
+
+                            {/* Ngày tháng năm: ngay sau tiêu đề */}
+                            {field.key === "title" && (
+                                <Field
+                                    label="Ngày tháng năm"
+                                    required
+                                    hint={
+                                        partialDate
+                                            ? `Bài gốc chỉ ghi “${partialDate}”, đang tạm lấy ngày 01. Hãy chọn ngày chính xác nếu biết. Trang danh sách sắp xếp bài mới nhất lên đầu và nhóm theo năm.`
+                                            : "Trang danh sách sắp xếp bài theo ngày này (mới nhất lên đầu) và nhóm theo năm."
+                                    }
+                                >
+                                    <input type="date" required min="1990-01-01" max="2100-12-31" value={form.date} onChange={set("date")} className={`${inputClass} max-w-[220px]`} />
+                                </Field>
                             )}
-                        </Field>
+                        </Fragment>
                     ))}
 
                     {config.status && (

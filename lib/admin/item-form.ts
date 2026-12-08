@@ -1,5 +1,6 @@
 // Chỉ chạy phía server: đọc và kiểm tra form thêm / sửa bài của trang quản trị.
 import { saveUpload } from "@/lib/admin/uploads";
+import { DATE_PATTERN } from "@/lib/content/date";
 import type { LocalizedText, ResearchStatus, Section } from "@/lib/content/types";
 
 // Mục nào cần trường nào (định dạng cố định của từng mục).
@@ -49,15 +50,29 @@ function readLang(form: FormData, lang: "vi" | "en", section: Section): Partial<
     };
 }
 
-// Phần chữ (hai ngôn ngữ) và trạng thái nghiên cứu.
-export function parseText(form: FormData, section: Section): { vi: LocalizedText; en: LocalizedText; status?: ResearchStatus } {
+// Ngày (bắt buộc, YYYY-MM-DD từ ô chọn ngày): dùng để sắp xếp bài mới nhất lên đầu và nhóm theo năm.
+function parseDate(form: FormData): string {
+    const raw = String(form.get("date") ?? "").trim();
+    if (!raw) throw new FormError("Vui lòng chọn ngày tháng năm.");
+    const [y, m, d] = raw.split("-").map(Number);
+    const valid =
+        DATE_PATTERN.test(raw) && raw.length === 10 && y >= 1990 && y <= 2100 &&
+        new Date(Date.UTC(y, m - 1, d)).getUTCDate() === d;
+    if (!valid) throw new FormError("Ngày tháng năm không hợp lệ.");
+    return raw;
+}
+
+// Phần chữ (hai ngôn ngữ), ngày và trạng thái nghiên cứu.
+export function parseText(
+    form: FormData,
+    section: Section,
+): { vi: LocalizedText; en: LocalizedText; date: string; status?: ResearchStatus } {
     const rule = RULES[section];
     const vi = readLang(form, "vi", section);
     const enRaw = readLang(form, "en", section);
 
     const required: (keyof LocalizedText)[] = ["title", "description", "fullDescription"];
     if (rule.category) required.push("category");
-    if (rule.dateTime) required.push("dateTime");
     for (const key of required) {
         if (!vi[key]) throw new FormError("Vui lòng điền đủ các trường bắt buộc (*) của bản tiếng Việt.");
     }
@@ -80,7 +95,7 @@ export function parseText(form: FormData, section: Section): { vi: LocalizedText
         status = value as ResearchStatus;
     }
 
-    return { vi: vi as LocalizedText, en, status };
+    return { vi: vi as LocalizedText, en, date: parseDate(form), status };
 }
 
 function file(form: FormData, name: string): File | null {

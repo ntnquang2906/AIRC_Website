@@ -26,7 +26,7 @@ npm run admin:list                                                  # xem danh s
 npm run admin:remove -- <tên đăng nhập>                             # xoá
 ```
 
-Admin đăng nhập tại `/admin` để thêm, sửa, ẩn, xoá bài trong 4 mục: Sản phẩm, Hoạt động, Nghiên cứu, Đối tác. Menu, bố cục và thiết kế không chỉnh được từ trang quản trị.
+Admin đăng nhập tại `/admin` để thêm, sửa, ẩn, xoá, ghim lên trang chủ các bài trong 4 mục: Sản phẩm, Hoạt động, Nghiên cứu, Đối tác. Menu, bố cục và thiết kế không chỉnh được từ trang quản trị.
 
 ## Dữ liệu được lưu ở đâu
 
@@ -35,7 +35,7 @@ Admin đăng nhập tại `/admin` để thêm, sửa, ẩn, xoá bài trong 4 m
 | Bài có sẵn (viết trong code) | `data/products.ts`, `data/activities.ts`, `data/research.ts`, `data/partners.ts` |
 | Chữ cố định của các trang (tiêu đề, menu, footer…) | `data/translations/` |
 | Ảnh, video có sẵn | `public/images/`, `public/videos/products/` |
-| Bài admin đăng, bản sửa, bài bị ẩn | `storage/content.json` |
+| Bài admin đăng, bản sửa, bài bị ẩn, bài ghim trang chủ | `storage/content.json` |
 | Ảnh / video admin tải lên | `storage/uploads/` |
 | Tài khoản admin (mật khẩu đã băm) | `storage/admin-users.json` |
 
@@ -67,4 +67,4 @@ scripts/                Lệnh quản lý tài khoản admin
 
 ## Thêm sản phẩm bằng code
 
-Thêm một mục vào cả hai danh sách `en` và `vi` trong `data/products.ts` (cùng `slug`), ảnh đặt ở `public/images/`, video (nếu có) ở `public/videos/products/` với tên không dấu, không khoảng trắng. Trang chủ chỉ hiện 4 sản phẩm tiêu biểu (xem `components/home/products-preview.tsx`); trang Sản phẩm hiện tất cả.
+Thêm một mục vào cả hai danh sách `en` và `vi` trong `data/products.ts` (cùng `slug` và `date`), ảnh đặt ở `public/images/`, video (nếu có) ở `public/videos/products/` với tên không dấu, không khoảng trắng. `date` là `"YYYY-MM-DD"` (hoặc `"YYYY-MM"`, `"YYYY"` nếu chỉ biết tháng / năm): các trang danh sách sắp xếp mới nhất lên đầu và nhóm theo năm. Trang chủ chỉ hiện bài được ghim: đặt `pinned: true` trong code, hoặc bấm “Ghim” trong trang quản trị (tối đa 4 sản phẩm, 4 hoạt động, 3 nghiên cứu).

@@ -6,12 +6,14 @@ import ResearchCard from "@/components/cards/research-card";
 import { useContent } from "@/context/content-context";
 import { useLanguage } from "@/context/language-context";
 import { homeTranslations } from "@/data/translations/home";
+import { PIN_LIMITS } from "@/lib/content/types";
 
 export default function ResearchPreview() {
     const { language } = useLanguage();
     const { researchProjects } = useContent();
     const t = homeTranslations[language].research;
-    const researchList = researchProjects[language];
+    // Chỉ các bài được ghim ở trang quản trị (đã sắp xếp mới nhất trước).
+    const researchList = researchProjects[language].filter((item) => item.pinned).slice(0, PIN_LIMITS.research);
 
     return (
         <section className="bg-[#fff8f8]">

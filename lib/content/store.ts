@@ -10,6 +10,7 @@ import { researchProjects } from "@/data/research";
 import { partners } from "@/data/partners";
 import {
     BUILTIN_PREFIX,
+    PIN_LIMITS,
     SECTIONS,
     type Activity,
     type AdminEntry,
@@ -23,6 +24,7 @@ import {
     type StoredContent,
     type StoredItem,
 } from "./types";
+import { compareDateDesc, formatDate } from "./date";
 
 export const STORAGE_DIR = path.resolve(process.cwd(), process.env.AIRC_STORAGE_DIR ?? "storage");
 export const UPLOADS_DIR = path.join(STORAGE_DIR, "uploads");
@@ -35,6 +37,7 @@ const emptyContent = (): StoredContent => ({
     items: perSection(() => []),
     overrides: perSection(() => ({})),
     hidden: perSection(() => []),
+    pins: perSection(() => ({})),
 });
 
 // Chuẩn hoá dữ liệu đọc từ file (kể cả định dạng cũ chỉ có danh sách bài theo mục).
@@ -45,10 +48,12 @@ function normalize(raw: unknown): StoredContent {
     const items = (obj.items ?? obj) as Partial<Record<Section, StoredItem[]>>;
     const overrides = (obj.overrides ?? {}) as Partial<Record<Section, Record<string, StoredItem>>>;
     const hidden = (obj.hidden ?? {}) as Partial<Record<Section, string[]>>;
+    const pins = (obj.pins ?? {}) as Partial<Record<Section, Record<string, boolean>>>;
     for (const s of SECTIONS) {
         if (Array.isArray(items[s])) data.items[s] = items[s]!;
         if (overrides[s] && typeof overrides[s] === "object") data.overrides[s] = overrides[s]!;
         if (Array.isArray(hidden[s])) data.hidden[s] = hidden[s]!;
+        if (pins[s] && typeof pins[s] === "object") data.pins[s] = pins[s]!;
     }
     return data;
 }
@@ -123,6 +128,7 @@ export function getBuiltinItem(section: Section, slug: string): StoredItem | nul
         createdBy: "",
         vi: textOf(vi),
         en: textOf(en),
+        ...(vi.date && { date: vi.date }),
         ...("image" in vi && vi.image && { image: vi.image }),
         ...("logo" in vi && vi.logo && { image: vi.logo }),
         ...("video" in vi && vi.video && { video: vi.video }),
@@ -138,6 +144,7 @@ function toProduct(item: StoredItem, lang: Language): Product {
     return {
         id: item.id,
         slug: item.slug,
+        date: item.date,
         title: t.title,
         description: t.description,
         fullDescription: t.fullDescription,
@@ -152,11 +159,13 @@ function toActivity(item: StoredItem, lang: Language): Activity {
     return {
         id: item.id,
         slug: item.slug,
+        date: item.date,
         title: t.title,
         description: t.description,
         fullDescription: t.fullDescription,
         content: t.content,
-        dateTime: t.dateTime ?? "",
+        // Ô "Thời gian" để trống thì hiện ngày của bài.
+        dateTime: t.dateTime || formatDate(item.date, lang),
         image: item.image,
         gallery: item.gallery ?? [],
     };
@@ -167,6 +176,7 @@ function toResearch(item: StoredItem, lang: Language): ResearchProject {
     return {
         id: item.id,
         slug: item.slug,
+        date: item.date,
         category: t.category ?? "",
         status: item.status ?? "ongoing",
         title: t.title,
@@ -181,6 +191,7 @@ function toPartner(item: StoredItem, lang: Language): Partner {
     return {
         id: item.id,
         slug: item.slug,
+        date: item.date,
         name: t.title,
         description: t.description,
         fullDescription: t.fullDescription,
@@ -189,38 +200,40 @@ function toPartner(item: StoredItem, lang: Language): Partner {
     };
 }
 
-// Sản phẩm mới nối vào cuối (giữ nguyên 4 sản phẩm chọn sẵn ở trang chủ);
-// hoạt động, nghiên cứu, đối tác mới lên đầu danh sách.
-const NEW_ITEMS_POSITION: Record<Section, "start" | "end"> = {
-    products: "end",
-    activities: "start",
-    research: "start",
-    partners: "start",
-};
+// Bài có sẵn được ghim lên trang chủ mặc định (trường pinned trong data/*.ts).
+function builtinPinned(section: Section, slug: string): boolean {
+    const entry = BUILTIN[section].vi.find((e) => e.slug === slug);
+    return Boolean(entry && "pinned" in entry && entry.pinned);
+}
 
-// Danh sách bài của một mục theo đúng thứ tự hiển thị, kèm trạng thái cho trang quản trị.
+// Danh sách bài của một mục theo thứ tự hiển thị (ngày mới nhất lên đầu, bài không có ngày xuống cuối),
+// kèm trạng thái cho trang quản trị.
 export function buildEntries(section: Section, stored: StoredContent): AdminEntry[] {
     const hidden = new Set(stored.hidden[section]);
+    const pins = stored.pins[section];
+    const pinnable = PIN_LIMITS[section] !== undefined;
     const builtin: AdminEntry[] = BUILTIN[section].vi.map((entry) => {
         const override = stored.overrides[section][entry.slug];
+        const item = override ?? getBuiltinItem(section, entry.slug)!;
         return {
             source: "builtin",
             edited: Boolean(override),
             hidden: hidden.has(entry.slug),
-            item: override ?? getBuiltinItem(section, entry.slug)!,
+            pinned: pinnable && (pins[item.id] ?? builtinPinned(section, entry.slug)),
+            item,
         };
     });
     const custom: AdminEntry[] = [...stored.items[section]]
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .map((item) => ({ source: "custom", edited: false, hidden: false, item }));
-    return NEW_ITEMS_POSITION[section] === "end" ? [...builtin, ...[...custom].reverse()] : [...custom, ...builtin];
+        .map((item) => ({ source: "custom", edited: false, hidden: false, pinned: pinnable && Boolean(pins[item.id]), item }));
+    // Cùng ngày: bài admin đăng (mới nhất trước) đứng trước bài có sẵn. sort() giữ nguyên thứ tự khi bằng nhau.
+    return [...custom, ...builtin].sort((a, b) => compareDateDesc(a.item.date, b.item.date));
 }
 
 function visible<T>(section: Section, stored: StoredContent, convert: (item: StoredItem, lang: Language) => T): Localized<T> {
-    const items = buildEntries(section, stored)
-        .filter((e) => !e.hidden)
-        .map((e) => e.item);
-    return { vi: items.map((i) => convert(i, "vi")), en: items.map((i) => convert(i, "en")) };
+    const entries = buildEntries(section, stored).filter((e) => !e.hidden);
+    const build = (lang: Language) => entries.map((e) => ({ ...convert(e.item, lang), pinned: e.pinned }));
+    return { vi: build("vi"), en: build("en") };
 }
 
 // Toàn bộ nội dung website = dữ liệu trong code (đã áp dụng chỉnh sửa / ẩn) + bài admin đăng.

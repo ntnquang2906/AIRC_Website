@@ -29,7 +29,7 @@ export async function POST(req: Request) {
         const section = String(form.get("section") ?? "");
         if (!isSection(section)) return jsonError("Mục không hợp lệ.", 400);
 
-        const { vi, en, status } = parseText(form, section);
+        const { vi, en, date, status } = parseText(form, section);
         const { image, video, gallery } = await applyMedia(form, section, {});
 
         // Đường dẫn tạo từ tiêu đề tiếng Việt, không trùng bài khác.
@@ -45,6 +45,7 @@ export async function POST(req: Request) {
             createdBy: admin.username,
             vi,
             en,
+            date,
             ...(image && { image }),
             ...(video && { video }),
             ...(gallery && { gallery }),

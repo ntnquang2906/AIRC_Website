@@ -6,13 +6,15 @@ import ProductCard from "@/components/cards/product-card";
 import { useContent } from "@/context/content-context";
 import { useLanguage } from "@/context/language-context";
 import { homeTranslations } from "@/data/translations/home";
+import { PIN_LIMITS } from "@/lib/content/types";
 
 export default function ProductsPreview() {
     const { language } = useLanguage();
     const { products } = useContent();
     const t = homeTranslations[language].products;
     // Trang chủ: 4 sản phẩm tiêu biểu trên một hàng (không gồm Invoice LLM). Trang Sản phẩm hiện đầy đủ.
-    const productList = products[language].filter((p) => p.slug !== "invoice-llm").slice(0, 4);
+    // Chỉ các bài được ghim ở trang quản trị (đã sắp xếp mới nhất trước).
+    const productList = products[language].filter((item) => item.pinned).slice(0, PIN_LIMITS.products);
 
     return (
         <section className="bg-white">
