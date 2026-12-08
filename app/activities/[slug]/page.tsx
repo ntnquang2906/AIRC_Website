@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import { activities } from "@/data/activities";
+import { useContent } from "@/context/content-context";
 import { useLanguage } from "@/context/language-context";
 
 const detailTranslations = {
@@ -28,6 +28,7 @@ const detailTranslations = {
 export default function ActivityDetailPage() {
     const params = useParams();
     const { language } = useLanguage();
+    const { activities } = useContent();
 
     const slug = params.slug as string;
     const activity = activities[language].find((item) => item.slug === slug);
@@ -38,9 +39,9 @@ export default function ActivityDetailPage() {
     }
 
     return (
-        <main className="min-h-screen bg-white">
+        <div className="bg-white">
 
-            <section className="bg-red-50">
+            <section className="page-hero bg-red-50">
                 <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16 md:py-20">
                     <Link
                         href="/activities"
@@ -61,11 +62,11 @@ export default function ActivityDetailPage() {
                         </div>
                     )}
 
-                    <h1 className="mt-6 text-3xl font-semibold text-gray-950 sm:mt-8 sm:text-4xl md:text-5xl lg:text-6xl">
+                    <h1 className="animate-fade-up mt-6 text-3xl font-semibold text-gray-950 sm:mt-8 sm:text-4xl md:text-5xl lg:text-6xl">
                         {activity.title}
                     </h1>
 
-                    <p className="mt-4 text-base leading-7 text-gray-600 sm:mt-6 sm:text-lg sm:leading-8">
+                    <p className="animate-fade-up [animation-delay:150ms] mt-4 text-base leading-7 text-gray-600 sm:mt-6 sm:text-lg sm:leading-8">
                         {activity.fullDescription}
                     </p>
                 </div>
@@ -118,6 +119,6 @@ export default function ActivityDetailPage() {
                 </div>
             </section>
 
-        </main>
+        </div>
     );
 }

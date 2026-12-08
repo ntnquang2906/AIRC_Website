@@ -1,4 +1,6 @@
-export const partners = {
+import type { Localized, Partner } from "@/lib/content/types";
+
+export const partners: Localized<Partner> = {
     en: [
         {
             id: 1,

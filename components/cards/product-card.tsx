@@ -1,7 +1,10 @@
+import Reveal from "@/components/ui/reveal";
+import TiltCard from "@/components/ui/tilt-card";
 import Link from "next/link";
 import Image from "next/image";
 
 type ProductCardProps = {
+    index?: number;
     slug: string;
     title: string;
     description: string;
@@ -10,6 +13,7 @@ type ProductCardProps = {
 };
 
 export default function ProductCard({
+    index = 0,
     slug,
     title,
     description,
@@ -17,8 +21,10 @@ export default function ProductCard({
     cta,
 }: ProductCardProps) {
     return (
+        <Reveal variant="flip" delay={(index % 4) * 90} className="h-full">
         <Link href={`/products/${slug}`} className="group block h-full">
-            <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-md">
+            <TiltCard>
+            <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:border-red-300 hover:shadow-2xl hover:shadow-red-900/15">
 
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-gray-50">
                     <Image
@@ -39,12 +45,14 @@ export default function ProductCard({
                         {description}
                     </p>
 
-                    <div className="mt-4 text-sm font-medium text-red-700 opacity-0 transition duration-300 group-hover:opacity-100">
+                    <div className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-red-700 transition-all duration-300 group-hover:gap-2">
                         {cta} →
                     </div>
 
                 </div>
             </div>
+            </TiltCard>
         </Link>
+        </Reveal>
     );
 }

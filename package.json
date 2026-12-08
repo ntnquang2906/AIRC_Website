@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "admin:add": "node scripts/admin-users.mjs add",
+    "admin:remove": "node scripts/admin-users.mjs remove",
+    "admin:list": "node scripts/admin-users.mjs list"
   },
   "dependencies": {
     "next": "16.1.7",

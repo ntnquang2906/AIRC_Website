@@ -1,8 +1,11 @@
+import Reveal from "@/components/ui/reveal";
+import TiltCard from "@/components/ui/tilt-card";
 import Link from "next/link";
 import { useLanguage } from "@/context/language-context";
 import type { ResearchStatus } from "@/data/research";
 
 type ResearchCardProps = {
+    index?: number;
     slug?: string;
     title: string;
     description: string;
@@ -11,6 +14,7 @@ type ResearchCardProps = {
 };
 
 export default function ResearchCard({
+    index = 0,
     slug,
     title,
     description,
@@ -33,7 +37,8 @@ export default function ResearchCard({
     };
 
     const cardContent = (
-        <div className="group flex h-full min-h-[220px] flex-col rounded-2xl border border-gray-200 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-md sm:min-h-[240px] sm:p-6">
+        <TiltCard>
+        <div className="group flex h-full min-h-[220px] flex-col rounded-2xl border border-gray-200 bg-white p-5 transition duration-300 hover:border-red-300 hover:shadow-2xl hover:shadow-red-900/15 sm:min-h-[240px] sm:p-6">
             <div className="mb-4 flex items-start justify-between gap-3 sm:mb-5">
                 <span className="rounded-full bg-red-800 px-3 py-1 text-[11px] font-semibold text-white sm:text-xs">
                     {category}
@@ -52,15 +57,22 @@ export default function ResearchCard({
                 {description}
             </p>
         </div>
+        </TiltCard>
     );
 
     if (slug) {
         return (
+            <Reveal variant="flip" delay={(index % 4) * 90} className="h-full">
             <Link href={`/research/${slug}`} className="block h-full">
                 {cardContent}
             </Link>
+            </Reveal>
         );
     }
 
-    return <div className="h-full">{cardContent}</div>;
+    return (
+        <Reveal variant="flip" delay={(index % 4) * 90} className="h-full">
+            <div className="h-full">{cardContent}</div>
+        </Reveal>
+    );
 }

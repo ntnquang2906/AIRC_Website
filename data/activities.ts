@@ -1,4 +1,6 @@
-export const activities = {
+import type { Activity, Localized } from "@/lib/content/types";
+
+export const activities: Localized<Activity> = {
     en: [
         {
             id: 1,

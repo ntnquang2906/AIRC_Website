@@ -1,20 +1,8 @@
-export type ResearchStatus = "published" | "under_review" | "ongoing";
+import type { Localized, ResearchProject } from "@/lib/content/types";
 
-export type ResearchProject = {
-    id: number;
-    slug: string;
-    category: string;
-    status: ResearchStatus;
-    title: string;
-    description: string;
-    fullDescription: string;
-    content: string[];
-};
+export type { ResearchProject, ResearchStatus } from "@/lib/content/types";
 
-export const researchProjects: {
-    en: ResearchProject[];
-    vi: ResearchProject[];
-} = {
+export const researchProjects: Localized<ResearchProject> = {
     en: [
         {
             id: 1,

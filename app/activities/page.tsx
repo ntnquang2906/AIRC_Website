@@ -3,12 +3,13 @@
 import { useRef } from "react";
 import SectionHeading from "@/components/ui/section-heading";
 import ActivityCard from "@/components/cards/activity-card";
-import { activities } from "@/data/activities";
+import { useContent } from "@/context/content-context";
 import { useLanguage } from "@/context/language-context";
 import { activitiesPageTranslations } from "@/data/translations/activities";
 
 export default function ActivitiesPage() {
     const { language } = useLanguage();
+    const { activities } = useContent();
     const t = activitiesPageTranslations[language];
     const activityList = activities[language];
     const sliderRef = useRef<HTMLDivElement>(null);
@@ -44,21 +45,21 @@ export default function ActivitiesPage() {
     };
 
     return (
-        <main className="min-h-screen bg-white">
+        <div className="bg-white">
 
-            <section className="bg-red-50">
-                <div className="mx-auto max-w-7xl px-4 py-14 text-center sm:px-6 sm:py-16 md:py-20">
-                    <h1 className="text-3xl font-semibold text-gray-950 sm:text-4xl md:text-5xl lg:text-6xl">
+            <section className="page-hero bg-red-50">
+                <div className="mx-auto max-w-[1200px] px-4 py-14 text-center sm:px-6 sm:py-16 md:py-20">
+                    <h1 className="animate-fade-up text-3xl font-semibold text-gray-950 sm:text-4xl md:text-5xl lg:text-6xl">
                         {t.pageTitle}
                     </h1>
-                    <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-gray-600 sm:mt-6 sm:text-lg sm:leading-8">
+                    <p className="animate-fade-up [animation-delay:150ms] mx-auto mt-4 max-w-3xl text-base leading-7 text-gray-600 sm:mt-6 sm:text-lg sm:leading-8">
                         {t.pageDescription}
                     </p>
                 </div>
             </section>
 
             <section className="bg-white">
-                <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 md:py-20">
+                <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16 md:py-20">
                     <SectionHeading title={t.sectionTitle} />
 
                     <div className="mt-10 hidden items-center justify-between gap-4 xl:flex">
@@ -85,13 +86,14 @@ export default function ActivitiesPage() {
                         ref={sliderRef}
                         className="mt-8 flex gap-4 overflow-x-auto scroll-smooth pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:gap-8 xl:overflow-hidden xl:pb-4"
                     >
-                        {activityList.map((activity) => (
+                        {activityList.map((activity, index) => (
                             <div
                                 key={activity.id}
                                 data-activity-card
                                 className="w-full shrink-0 snap-center xl:w-[calc((100%-6rem)/4)]"
                             >
                                 <ActivityCard
+                                    index={index}
                                     slug={activity.slug}
                                     title={activity.title}
                                     description={activity.description}
@@ -103,6 +105,6 @@ export default function ActivitiesPage() {
                 </div>
             </section>
 
-        </main>
+        </div>
     );
 }

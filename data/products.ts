@@ -1,4 +1,6 @@
-export const products = {
+import type { Localized, Product } from "@/lib/content/types";
+
+export const products: Localized<Product> = {
     en: [
         {
             id: 1,
@@ -65,6 +67,42 @@ export const products = {
                 "This product reflects the center’s ability to deliver practical software solutions for healthcare and laboratory management contexts.",
             ],
             image: "/images/GMED.png",
+        },
+        {
+            id: 5,
+            slug: "scoring-system",
+            title: "Scoring System",
+            description:
+                "An AI-assisted scoring system for science and technology organizations, developed by Engineer Nguyen Tien Nhat Quang for the Ministry of Science and Technology in August 2026.",
+            fullDescription:
+                "Scoring System is a platform for evaluating science and technology (S&T) organizations and training institutions, developed by Engineer Nguyen Tien Nhat Quang for the Ministry of Science and Technology in August 2026. Units complete their self-assessment online, the system scores each criterion and checks the supporting evidence with artificial intelligence, and managers get a consolidated view of results across all units.",
+            content: [
+                "The system has two main roles. Units log in with an account linked to their organization to fill in the evaluation; leaders use the accounts issued to them to manage, score and approve the results. Each role has its own dedicated features.",
+                "After logging in, a unit enters its name, selects the relevant functions (basic research, applied research, technology development, socio-economic policy research) and allocates weights according to its registration. It then answers each criterion across the evaluation groups: implementation process, outputs, efficiency and impact, with an answer, an explanatory note and supporting evidence for every question.",
+                "Evidence can be uploaded in almost any format: PDF, photos (including iPhone HEIC), Word, Excel, PowerPoint and compressed archives. Integrated AI reads each document to check whether it is valid and relevant to the criterion, such as the issuing unit, the year, signatures and seals, and classifies it as Passed, Needs review or Not passed, with an explanation for each decision.",
+                "As soon as the form is submitted, the unit receives its total score out of 100, its classification and detailed feedback for every criterion, and can download a result file containing its answers, scores and evidence for record-keeping or queries.",
+                "Leaders see a consolidated dashboard of all units with submission time, total score, classification and number of submissions, can search and filter, review each piece of evidence, revise conclusions or add comments, and export individual or consolidated results to Excel. The interface is available in both Vietnamese and English.",
+            ],
+            image: "/images/Scoring.png",
+            video: "/videos/products/Scoring.mp4",
+        },
+        {
+            id: 6,
+            slug: "ai-camera-system",
+            title: "AI Camera System",
+            description:
+                "A live monitoring and automatic face recognition system with real-time data analytics, developed by Engineer Hoang Duc Trung for the Institute of Information Technology – VNU in August 2026.",
+            fullDescription:
+                "AI Camera System (AIRC Smart Camera) is a live camera monitoring platform with automatic face recognition and real-time data analytics, developed by Engineer Hoang Duc Trung for the Institute of Information Technology – Vietnam National University, Hanoi in August 2026. Staff are recognized and checked in automatically as they arrive, while managers follow traffic, attendance and alerts on a visual dashboard.",
+            content: [
+                "The system connects to multiple cameras at once and lets operators watch live streams, switch between cameras and see the status of each device. Every face in the frame is detected and identified automatically, with the person's name displayed directly on the live view.",
+                "As soon as a staff member is recognized, the system plays a personalized voice greeting and records the attendance immediately. People who walk in one after another are each recognized and greeted in turn, with no manual check-in step.",
+                "All attendance data is synchronized instantly to the analytics dashboard. Managers can follow person detections, the number of people identified, behavior events and high or critical alerts, together with camera status, activity trends and detection statistics by hour and by person.",
+                "The appearance history page lists every detection with a snapshot, the person's name and position, start time, duration and the source video, and can be filtered or searched in detail.",
+                "Administrators manage staff and face training, automatic attendance, cameras, locations, behavior categories, severity levels and abnormal-environment rules, as well as user accounts, roles and permissions. The interface supports multiple languages.",
+            ],
+            image: "/images/CameraAI.png",
+            video: "/videos/products/CameraAI.mp4",
         },
     ],
 
@@ -134,6 +172,42 @@ export const products = {
                 "Đây là sản phẩm thể hiện năng lực của trung tâm trong việc cung cấp các giải pháp phần mềm ứng dụng cho lĩnh vực y tế và quản lý xét nghiệm.",
             ],
             image: "/images/GMED.png",
+        },
+        {
+            id: 5,
+            slug: "scoring-system",
+            title: "Hệ thống chấm điểm KHCN",
+            description:
+                "Hệ thống chấm điểm tổ chức khoa học và công nghệ tích hợp trí tuệ nhân tạo, do KS. Nguyễn Tiến Nhật Quang thực hiện cho Bộ Khoa học và Công nghệ vào tháng 08 năm 2026.",
+            fullDescription:
+                "Hệ thống chấm điểm KHCN là nền tảng đánh giá các tổ chức khoa học và công nghệ và cơ sở đào tạo, do KS. Nguyễn Tiến Nhật Quang thực hiện cho Bộ Khoa học và Công nghệ vào tháng 08 năm 2026. Đơn vị tự đánh giá trực tuyến, hệ thống chấm điểm từng tiêu chí và dùng trí tuệ nhân tạo để kiểm tra minh chứng đi kèm, giúp lãnh đạo nắm được kết quả tổng hợp của tất cả đơn vị.",
+            content: [
+                "Hệ thống có hai vai trò chính: đơn vị (người điền) đăng nhập bằng tài khoản liên kết với đơn vị để thực hiện đánh giá; lãnh đạo dùng tài khoản được cấp để quản lý, chấm và duyệt kết quả. Mỗi vai trò có các tính năng chuyên biệt khác nhau.",
+                "Sau khi đăng nhập, đơn vị nhập tên, chọn các chức năng tương ứng (nghiên cứu cơ bản, nghiên cứu ứng dụng, phát triển công nghệ, nghiên cứu chính sách kinh tế – xã hội) và chia trọng số đúng theo quy định khi đăng ký. Tiếp đó, đơn vị trả lời đầy đủ từng tiêu chí theo các nhóm: quá trình triển khai, kết quả đầu ra, hiệu quả và tác động, kèm theo đáp án, chú thích và minh chứng cho từng câu.",
+                "Minh chứng chấp nhận hầu hết các định dạng: PDF, ảnh chụp (kể cả HEIC của iPhone), Word, Excel, PowerPoint và tệp nén. Trí tuệ nhân tạo được tích hợp để đọc từng tệp, kiểm tra tính đúng đắn và hợp lệ của minh chứng so với tiêu chí, như đơn vị ban hành, năm, chữ ký và con dấu, rồi phân loại Đạt, Cần xem lại hoặc Không đạt kèm giải thích cụ thể.",
+                "Ngay khi nộp, đơn vị nhận được kết quả: tổng điểm trên thang 100, xếp loại và nhận xét chi tiết cho từng tiêu chí. Đơn vị có thể tải file kết quả, gồm nội dung đã điền, điểm và minh chứng, để lưu trữ hoặc phục vụ khi có thắc mắc.",
+                "Lãnh đạo xem được bảng tổng hợp kết quả của các đơn vị với thời gian nộp, tổng điểm, xếp loại và số lần nộp; có thể tìm kiếm, lọc, xem lại từng minh chứng, chỉnh sửa kết luận hoặc nhận xét, và xuất kết quả riêng hoặc tổng hợp ra Excel. Giao diện hỗ trợ song ngữ Việt – Anh.",
+            ],
+            image: "/images/Scoring.png",
+            video: "/videos/products/Scoring.mp4",
+        },
+        {
+            id: 6,
+            slug: "ai-camera-system",
+            title: "Hệ thống Camera AI",
+            description:
+                "Hệ thống giám sát trực tiếp và nhận diện khuôn mặt tự động, phân tích dữ liệu theo thời gian thực, do KS. Hoàng Đức Trung thực hiện cho Viện CNTT – ĐHQGHN vào tháng 08 năm 2026.",
+            fullDescription:
+                "Hệ thống Camera AI (AIRC Smart Camera) là nền tảng giám sát camera trực tiếp, nhận diện khuôn mặt tự động và phân tích dữ liệu theo thời gian thực, do KS. Hoàng Đức Trung thực hiện cho Viện Công nghệ Thông tin – Đại học Quốc gia Hà Nội vào tháng 08 năm 2026. Cán bộ được nhận diện và điểm danh tự động ngay khi đến, còn người quản lý theo dõi lưu lượng ra vào, điểm danh và cảnh báo trên bảng điều khiển trực quan.",
+            content: [
+                "Hệ thống kết nối đồng thời nhiều camera, cho phép xem trực tiếp, chuyển đổi giữa các camera và theo dõi trạng thái hoạt động của từng thiết bị. Mọi khuôn mặt xuất hiện trong khung hình được phát hiện và nhận diện tự động, tên người hiện ngay trên màn hình giám sát.",
+                "Ngay khi cán bộ hoàn tất nhận diện, hệ thống phát lời chào cá nhân hóa bằng giọng nói và ghi nhận điểm danh tức thì. Những người tiếp theo bước vào cũng lần lượt được nhận diện và chào hỏi, không cần thao tác điểm danh thủ công.",
+                "Toàn bộ dữ liệu điểm danh được đồng bộ tức thì lên Dashboard phân tích. Quản lý dễ dàng theo dõi số lượt phát hiện người, số người được nhận diện, sự kiện hành vi và cảnh báo mức cao/nghiêm trọng, cùng trạng thái camera, diễn biến hoạt động và thống kê phát hiện theo giờ, theo từng người.",
+                "Trang lịch sử xuất hiện lưu lại từng lượt phát hiện kèm ảnh chụp, tên và chức vụ, thời gian bắt đầu, thời lượng và video nguồn; có bộ lọc và truy vấn nâng cao để tra cứu nhanh.",
+                "Quản trị viên có thể quản lý nhân sự và huấn luyện khuôn mặt, điểm danh tự động, danh sách camera, địa điểm, loại hành vi, mức độ nghiêm trọng và môi trường bất thường, cùng tài khoản người dùng, vai trò và phân quyền. Giao diện hỗ trợ nhiều ngôn ngữ.",
+            ],
+            image: "/images/CameraAI.png",
+            video: "/videos/products/CameraAI.mp4",
         },
     ],
 };

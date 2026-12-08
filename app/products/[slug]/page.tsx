@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import { products } from "@/data/products";
+import { useContent } from "@/context/content-context";
 import { useLanguage } from "@/context/language-context";
 
 const detailTranslations = {
@@ -26,6 +26,7 @@ const detailTranslations = {
 export default function ProductDetailPage() {
     const params = useParams();
     const { language } = useLanguage();
+    const { products } = useContent();
 
     const slug = params.slug as string;
     const product = products[language].find((item) => item.slug === slug);
@@ -36,10 +37,10 @@ export default function ProductDetailPage() {
     }
 
     return (
-        <main className="min-h-screen bg-white">
+        <div className="bg-white">
 
             {/* HERO */}
-            <section className="bg-red-50">
+            <section className="page-hero bg-red-50">
                 <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16 md:py-20">
                     <Link
                         href="/products"
@@ -74,7 +75,7 @@ export default function ProductDetailPage() {
                     </div>
 
                     {/* TITLE */}
-                    <h1 className="mt-6 text-3xl font-semibold text-gray-950 sm:mt-8 sm:text-4xl md:text-5xl lg:text-6xl">
+                    <h1 className="animate-fade-up mt-6 text-3xl font-bold tracking-tight text-gray-950 sm:mt-8 sm:text-4xl md:text-5xl">
                         {product.title}
                     </h1>
 
@@ -133,6 +134,6 @@ export default function ProductDetailPage() {
                 </div>
             </section>
 
-        </main>
+        </div>
     );
 }

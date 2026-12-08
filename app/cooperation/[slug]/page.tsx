@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import { partners } from "@/data/partners";
+import { useContent } from "@/context/content-context";
 import { useLanguage } from "@/context/language-context";
 
 const detailTranslations = {
@@ -27,6 +27,7 @@ const detailTranslations = {
 export default function CooperationDetailPage() {
     const params = useParams();
     const { language } = useLanguage();
+    const { partners } = useContent();
 
     const slug = params.slug as string;
     const partner = partners[language].find((item) => item.slug === slug);
@@ -37,9 +38,9 @@ export default function CooperationDetailPage() {
     }
 
     return (
-        <main className="min-h-screen bg-white">
+        <div className="bg-white">
 
-            <section className="bg-red-50">
+            <section className="page-hero bg-red-50">
                 <div className="mx-auto max-w-5xl px-6 py-20">
                     <Link
                         href="/cooperation"
@@ -48,11 +49,11 @@ export default function CooperationDetailPage() {
                         {t.back}
                     </Link>
 
-                    <h1 className="mt-8 text-5xl font-semibold text-gray-950 md:text-6xl">
+                    <h1 className="animate-fade-up mt-8 text-5xl font-semibold text-gray-950 md:text-6xl">
                         {partner.name}
                     </h1>
 
-                    <p className="mt-6 text-xl leading-8 text-gray-600">
+                    <p className="animate-fade-up [animation-delay:150ms] mt-6 text-xl leading-8 text-gray-600">
                         {partner.fullDescription}
                     </p>
                 </div>
@@ -103,6 +104,6 @@ export default function CooperationDetailPage() {
                 </div>
             </section>
 
-        </main>
+        </div>
     );
 }

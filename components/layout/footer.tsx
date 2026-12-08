@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useLanguage } from "@/context/language-context";
 import { footerTranslations } from "@/data/translations/footer";
 import { FaFacebook } from "react-icons/fa";
@@ -9,6 +10,10 @@ import { FaFacebook } from "react-icons/fa";
 export default function Footer() {
     const { language } = useLanguage();
     const t = footerTranslations[language];
+    const pathname = usePathname();
+
+    // Trang quản trị có giao diện riêng.
+    if (pathname.startsWith("/admin")) return null;
 
     return (
         <footer className="bg-red-900 text-white">

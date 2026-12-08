@@ -1,3 +1,5 @@
+import Reveal from "@/components/ui/reveal";
+
 type SectionHeadingProps = {
     title: string;
     subtitle?: string;
@@ -10,16 +12,21 @@ export default function SectionHeading({
     centered = true,
 }: SectionHeadingProps) {
     return (
-        <div className={centered ? "text-center" : "text-left"}>
-            <h2 className="text-4xl font-semibold text-gray-950 md:text-5xl">
+        <Reveal className={centered ? "text-center" : "text-left"}>
+            <span
+                className={`block h-1 w-12 rounded-full bg-red-700 ${centered ? "mx-auto" : ""}`}
+            />
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-gray-950 md:text-4xl">
                 {title}
             </h2>
 
             {subtitle ? (
-                <p className="mx-auto mt-5 max-w-3xl text-lg leading-8 text-gray-600">
+                <p
+                    className={`mt-4 max-w-2xl text-base leading-7 text-gray-600 md:text-lg ${centered ? "mx-auto" : ""}`}
+                >
                     {subtitle}
                 </p>
             ) : null}
-        </div>
+        </Reveal>
     );
 }

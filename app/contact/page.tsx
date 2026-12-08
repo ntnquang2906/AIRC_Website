@@ -10,15 +10,15 @@ export default function ContactPage() {
     const t = contactTranslations[language];
 
     return (
-        <main className="min-h-screen bg-white">
+        <div className="bg-white">
 
             {/* HEADER */}
-            <section className="bg-red-50">
-                <div className="mx-auto max-w-7xl px-4 py-14 text-center sm:px-6 sm:py-16 md:py-20">
-                    <h1 className="text-3xl font-semibold text-gray-950 sm:text-4xl md:text-5xl lg:text-6xl">
+            <section className="page-hero bg-red-50">
+                <div className="mx-auto max-w-[1200px] px-4 py-14 text-center sm:px-6 sm:py-16 md:py-20">
+                    <h1 className="animate-fade-up text-3xl font-semibold text-gray-950 sm:text-4xl md:text-5xl lg:text-6xl">
                         {t.pageTitle}
                     </h1>
-                    <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-gray-600 sm:mt-6 sm:text-lg sm:leading-8">
+                    <p className="animate-fade-up [animation-delay:150ms] mx-auto mt-4 max-w-3xl text-base leading-7 text-gray-600 sm:mt-6 sm:text-lg sm:leading-8">
                         {t.pageDescription}
                     </p>
                 </div>
@@ -26,7 +26,7 @@ export default function ContactPage() {
 
             {/* MAIN */}
             <section className="bg-white">
-                <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 md:py-20">
+                <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16 md:py-20">
 
                     {/* GRID */}
                     <div className="grid gap-12 md:grid-cols-2">
@@ -156,6 +156,6 @@ export default function ContactPage() {
                 </div>
             </section>
 
-        </main>
+        </div>
     );
 }

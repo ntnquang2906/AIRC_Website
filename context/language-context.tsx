@@ -16,7 +16,8 @@ export function LanguageProvider({
 }: {
     children: React.ReactNode;
 }) {
-    const [language, setLanguage] = useState<Language>("en");
+    // Mặc định tiếng Việt để khách lần đầu không thấy trang nháy từ tiếng Anh sang tiếng Việt.
+    const [language, setLanguage] = useState<Language>("vi");
 
     useEffect(() => {
         const savedLanguage = localStorage.getItem("airc-language") as Language | null;
@@ -28,6 +29,7 @@ export function LanguageProvider({
 
     useEffect(() => {
         localStorage.setItem("airc-language", language);
+        document.documentElement.lang = language;
     }, [language]);
 
     return (

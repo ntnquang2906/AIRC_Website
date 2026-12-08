@@ -3,28 +3,30 @@
 import Link from "next/link";
 import SectionHeading from "@/components/ui/section-heading";
 import ResearchCard from "@/components/cards/research-card";
-import { researchProjects } from "@/data/research";
+import { useContent } from "@/context/content-context";
 import { useLanguage } from "@/context/language-context";
 import { homeTranslations } from "@/data/translations/home";
 
 export default function ResearchPreview() {
     const { language } = useLanguage();
+    const { researchProjects } = useContent();
     const t = homeTranslations[language].research;
     const researchList = researchProjects[language];
 
     return (
         <section className="bg-[#fff8f8]">
-            <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 md:py-20">
+            <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16 md:py-20">
                 <SectionHeading title={t.title} subtitle={t.subtitle} />
 
                 <div className="mt-10 lg:hidden">
                     <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                        {researchList.map((project) => (
+                        {researchList.map((project, index) => (
                             <div
                                 key={project.id}
                                 className="w-full shrink-0 snap-center"
                             >
                                 <ResearchCard
+                                    index={index}
                                     slug={project.slug}
                                     title={project.title}
                                     description={project.description}
@@ -37,8 +39,9 @@ export default function ResearchPreview() {
                 </div>
 
                 <div className="mt-14 hidden gap-8 lg:grid lg:grid-cols-3">
-                    {researchList.map((project) => (
+                    {researchList.map((project, index) => (
                         <ResearchCard
+                            index={index}
                             key={project.id}
                             slug={project.slug}
                             title={project.title}
@@ -52,9 +55,9 @@ export default function ResearchPreview() {
                 <div className="mt-10 text-center sm:mt-12">
                     <Link
                         href="/research"
-                        className="inline-flex rounded-lg bg-red-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-800 sm:px-6 sm:text-base"
+                        className="inline-flex items-center gap-2 rounded-full border border-red-200 px-6 py-2.5 text-sm font-semibold text-red-700 transition hover:border-red-700 hover:bg-red-700 hover:text-white"
                     >
-                        {t.viewMore}
+                        {t.viewMore} →
                     </Link>
                 </div>
             </div>
