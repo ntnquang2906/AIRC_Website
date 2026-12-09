@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/language-context";
 import { navbarTranslations } from "@/data/translations/navbar";
+import { scrollTopIfSamePage } from "@/lib/scroll";
 
 // Tên trung tâm chia 2 dòng để hiện đầy đủ, không bị cắt "...".
 const orgName = {
@@ -53,7 +54,10 @@ export default function Navbar() {
                     <Link
                         href="/"
                         className="flex min-w-0 items-center gap-3"
-                        onClick={handleCloseMenu}
+                        onClick={(e) => {
+                            handleCloseMenu();
+                            scrollTopIfSamePage(pathname, "/")(e);
+                        }}
                     >
                         <Image
                             src="/images/logo.png"
@@ -86,6 +90,7 @@ export default function Navbar() {
                                 <Link
                                     key={item.href}
                                     href={item.href}
+                                    onClick={scrollTopIfSamePage(pathname, item.href)}
                                     className={`group relative py-1 text-sm font-medium transition ${isActive
                                         ? "text-red-700"
                                         : "text-gray-600 hover:text-red-700"
@@ -161,7 +166,10 @@ export default function Navbar() {
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    onClick={handleCloseMenu}
+                                    onClick={(e) => {
+                                        handleCloseMenu();
+                                        scrollTopIfSamePage(pathname, item.href)(e);
+                                    }}
                                     className={`block px-3 py-2 text-sm ${isActive
                                         ? "text-red-700 font-semibold"
                                         : "text-gray-600 hover:text-red-700"

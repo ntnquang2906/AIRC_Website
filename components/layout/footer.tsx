@@ -1,16 +1,27 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/context/language-context";
 import { footerTranslations } from "@/data/translations/footer";
 import { FaFacebook, FaYoutube } from "react-icons/fa";
+import { scrollToCenter, scrollTopIfSamePage } from "@/lib/scroll";
 
 export default function Footer() {
     const { language } = useLanguage();
     const t = footerTranslations[language];
     const pathname = usePathname();
+
+    // Sứ mệnh / Tầm nhìn: cuộn tới tiêu đề và đặt nó ở giữa màn hình.
+    // Khi ở trang khác, trang giới thiệu tự cuộn theo #hash sau khi tải.
+    const goToAboutSection = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+        if (pathname !== "/about") return;
+        e.preventDefault();
+        window.history.replaceState(null, "", `/about#${id}`);
+        scrollToCenter(id);
+    };
 
     // Trang quản trị có giao diện riêng.
     if (pathname.startsWith("/admin")) return null;
@@ -48,10 +59,10 @@ export default function Footer() {
                                 {t.aboutTitle}
                             </h4>
                             <div className="mt-4 space-y-2 text-sm text-red-100">
-                                <Link href="/about" className="block hover:text-white">
+                                <Link href="/about#mission" scroll={false} onClick={goToAboutSection("mission")} className="block hover:text-white">
                                     {t.mission}
                                 </Link>
-                                <Link href="/about" className="block hover:text-white">
+                                <Link href="/about#vision" scroll={false} onClick={goToAboutSection("vision")} className="block hover:text-white">
                                     {t.vision}
                                 </Link>
                             </div>
@@ -62,16 +73,16 @@ export default function Footer() {
                                 {t.exploreTitle}
                             </h4>
                             <div className="mt-4 space-y-2 text-sm text-red-100">
-                                <Link href="/products" className="block hover:text-white">
+                                <Link href="/products" onClick={scrollTopIfSamePage(pathname, "/products")} className="block hover:text-white">
                                     {t.products}
                                 </Link>
-                                <Link href="/research" className="block hover:text-white">
+                                <Link href="/research" onClick={scrollTopIfSamePage(pathname, "/research")} className="block hover:text-white">
                                     {t.research}
                                 </Link>
-                                <Link href="/activities" className="block hover:text-white">
+                                <Link href="/activities" onClick={scrollTopIfSamePage(pathname, "/activities")} className="block hover:text-white">
                                     {t.activities}
                                 </Link>
-                                <Link href="/cooperation" className="block hover:text-white">
+                                <Link href="/cooperation" onClick={scrollTopIfSamePage(pathname, "/cooperation")} className="block hover:text-white">
                                     {t.cooperation}
                                 </Link>
                             </div>
