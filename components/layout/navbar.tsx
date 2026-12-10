@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useLanguage } from "@/context/language-context";
 import { navbarTranslations } from "@/data/translations/navbar";
 import { languageLabels, navbarOrgName } from "@/data/translations/common";
 import { useTr, useTranslating } from "@/lib/i18n/use-tr";
@@ -13,7 +12,6 @@ import LanguageSelect from "./language-select";
 
 export default function Navbar() {
     const pathname = usePathname();
-    const { locale } = useLanguage();
     const tr = useTr();
     const translating = useTranslating();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -155,16 +153,16 @@ export default function Navbar() {
                         })}
 
                         <div className="border-t border-gray-100 px-1 pt-3 sm:hidden">
-                            <LanguageSelect onChange={handleCloseMenu} />
+                            <LanguageSelect onChange={handleCloseMenu} align="start" />
                         </div>
                     </div>
                 )}
             </div>
 
-            {/* Ngôn ngữ dịch máy: báo cho người xem biết, và báo khi đang dịch phần còn thiếu */}
-            {locale !== "vi" && locale !== "en" && (
+            {/* Chỉ hiện khi đang dịch phần chữ còn thiếu (vd. bài admin vừa đăng) */}
+            {translating > 0 && (
                 <div className="border-t border-gray-100 bg-red-50/70 py-1 text-center text-xs text-red-800">
-                    {translating > 0 ? tr(languageLabels).translating : tr(languageLabels).machine}
+                    {tr(languageLabels).translating}
                 </div>
             )}
         </header>

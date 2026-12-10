@@ -7,8 +7,8 @@ export const navbarOrgName = {
 };
 
 export const languageLabels = {
-    vi: { choose: "Chọn ngôn ngữ", machine: "Bản dịch tự động", translating: "Đang dịch…" },
-    en: { choose: "Choose language", machine: "Machine translation", translating: "Translating…" },
+    vi: { choose: "Chọn ngôn ngữ", translating: "Đang dịch…" },
+    en: { choose: "Choose language", translating: "Translating…" },
 };
 
 export const detailLabels = {
