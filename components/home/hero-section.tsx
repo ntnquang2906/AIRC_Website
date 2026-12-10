@@ -3,29 +3,31 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRef } from "react";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { homeTranslations } from "@/data/translations/home";
+import { heroDirectionLabels } from "@/data/translations/common";
 
 // Các hướng nghiên cứu của trung tâm (theo slide "Introduction to AIRC 2024-2026" và các hướng mới của lab),
 // hiện cùng lúc thành các nhãn nổi quanh ảnh. pos: vị trí so với khung ảnh; main: luôn hiện kể cả màn hình nhỏ
-// (các nhãn còn lại chỉ hiện khi ảnh đủ rộng, tránh chồng lên nhau).
-const directions: { vi: string; en: string; pos: React.CSSProperties; main?: boolean }[] = [
+// (các nhãn còn lại chỉ hiện khi ảnh đủ rộng, tránh chồng lên nhau). Tên các hướng nằm trong heroDirectionLabels (cùng thứ tự).
+const directions: { pos: React.CSSProperties; main?: boolean }[] = [
     // bên trái
-    { vi: "Học máy", en: "Machine Learning", pos: { top: "5%", left: "-5%" }, main: true },
-    { vi: "Bản sao số", en: "Digital Twin", pos: { top: "28%", left: "5%" }, main: true },
-    { vi: "Logic mờ & tính toán mềm", en: "Fuzzy Logic & Soft Computing", pos: { top: "52%", left: "-7%" } },
-    { vi: "IoT & dữ liệu cảm biến", en: "IoT & Sensor Data", pos: { top: "77%", left: "4%" } },
+    { pos: { top: "5%", left: "-5%" }, main: true },
+    { pos: { top: "28%", left: "5%" }, main: true },
+    { pos: { top: "52%", left: "-7%" } },
+    { pos: { top: "77%", left: "4%" } },
     // bên phải
-    { vi: "Thị giác máy tính", en: "Computer Vision", pos: { top: "-3%", right: "8%" }, main: true },
-    { vi: "Xử lý ngôn ngữ tự nhiên", en: "Natural Language Processing", pos: { top: "18%", right: "-6%" } },
-    { vi: "Dự báo chuỗi thời gian", en: "Time-series Forecasting", pos: { top: "40%", right: "1%" }, main: true },
-    { vi: "Hệ gợi ý & khai phá dữ liệu", en: "Recommender Systems & Data Mining", pos: { top: "62%", right: "-5%" } },
-    { vi: "Trí tuệ đa phương tiện", en: "Multimedia Intelligence", pos: { top: "86%", right: "10%" } },
+    { pos: { top: "-3%", right: "8%" }, main: true },
+    { pos: { top: "18%", right: "-6%" } },
+    { pos: { top: "40%", right: "1%" }, main: true },
+    { pos: { top: "62%", right: "-5%" } },
+    { pos: { top: "86%", right: "10%" } },
 ];
 
 export default function HeroSection() {
-    const { language } = useLanguage();
-    const t = homeTranslations[language].hero;
+    const tr = useTr();
+    const t = tr(homeTranslations).hero;
+    const dir = tr(heroDirectionLabels);
     const sectionRef = useRef<HTMLElement>(null);
     const frame = useRef(0);
 
@@ -124,11 +126,11 @@ export default function HeroSection() {
                                 style={{ transform: "translate3d(18px, 18px, -60px)" }}
                             />
 
-                            <ul aria-label={language === "vi" ? "Hướng nghiên cứu" : "Research directions"}>
+                            <ul aria-label={dir.listLabel}>
                                 {directions.map((d, i) => (
                                     // Lớp ngoài: vị trí + đẩy ra trước theo trục Z (mỗi nhãn một độ sâu); lớp trong: bồng bềnh lên xuống.
                                     <li
-                                        key={d.en}
+                                        key={i}
                                         className={`absolute ${d.main ? "" : "hidden sm:block md:hidden lg:block"}`}
                                         style={{ ...d.pos, transform: `translateZ(${50 + (i % 4) * 20}px)` }}
                                     >
@@ -137,7 +139,7 @@ export default function HeroSection() {
                                             style={{ animationDelay: `${(i % 5) * 0.7}s` }}
                                         >
                                             <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-red-600 align-middle" />
-                                            {d[language]}
+                                            {dir.items[i]}
                                         </span>
                                     </li>
                                 ))}

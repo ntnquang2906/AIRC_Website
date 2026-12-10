@@ -1,17 +1,14 @@
 "use client";
 
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
+import { extraLinksLabels } from "@/data/translations/common";
 import { youtubeId, type ExtraLink } from "@/lib/content/links";
 
-const labels = {
-    en: { title: "Related links", video: "Video" },
-    vi: { title: "Liên kết thêm", video: "Video" },
-};
 
 // Liên kết thêm ở trang chi tiết: link YouTube hiện thành video nhúng, link khác thành danh sách.
 export default function ExtraLinks({ links }: { links: ExtraLink[] }) {
-    const { language } = useLanguage();
-    const t = labels[language];
+    const tr = useTr();
+    const t = tr(extraLinksLabels);
     const videos = links.flatMap((link) => {
         const id = youtubeId(link.url);
         return id ? [{ ...link, id }] : [];

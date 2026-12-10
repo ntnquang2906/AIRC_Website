@@ -4,14 +4,14 @@ import Link from "next/link";
 import SectionHeading from "@/components/ui/section-heading";
 import PartnerCard from "@/components/cards/partner-card";
 import { useContent } from "@/context/content-context";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { homeTranslations } from "@/data/translations/home";
 
 export default function CooperationPreview() {
-    const { language } = useLanguage();
+    const tr = useTr();
     const { partners } = useContent();
-    const t = homeTranslations[language].cooperation;
-    const partnerList = partners[language];
+    const t = tr(homeTranslations).cooperation;
+    const partnerList = tr(partners);
 
     return (
         <section className="bg-[#fff8f8]">

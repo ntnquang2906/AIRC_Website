@@ -4,16 +4,16 @@ import Link from "next/link";
 import SectionHeading from "@/components/ui/section-heading";
 import ResearchCard from "@/components/cards/research-card";
 import { useContent } from "@/context/content-context";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { homeTranslations } from "@/data/translations/home";
 import { PIN_LIMITS } from "@/lib/content/types";
 
 export default function ResearchPreview() {
-    const { language } = useLanguage();
+    const tr = useTr();
     const { researchProjects } = useContent();
-    const t = homeTranslations[language].research;
+    const t = tr(homeTranslations).research;
     // Chỉ các bài được ghim ở trang quản trị (đã sắp xếp mới nhất trước).
-    const researchList = researchProjects[language].filter((item) => item.pinned).slice(0, PIN_LIMITS.research);
+    const researchList = tr(researchProjects).filter((item) => item.pinned).slice(0, PIN_LIMITS.research);
 
     return (
         <section className="bg-[#fff8f8]">

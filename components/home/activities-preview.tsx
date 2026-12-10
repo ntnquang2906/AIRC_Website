@@ -4,16 +4,16 @@ import Link from "next/link";
 import SectionHeading from "@/components/ui/section-heading";
 import ActivityCard from "@/components/cards/activity-card";
 import { useContent } from "@/context/content-context";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { homeTranslations } from "@/data/translations/home";
 import { PIN_LIMITS } from "@/lib/content/types";
 
 export default function ActivitiesPreview() {
-    const { language } = useLanguage();
+    const tr = useTr();
     const { activities } = useContent();
-    const t = homeTranslations[language].activities;
+    const t = tr(homeTranslations).activities;
     // Chỉ các bài được ghim ở trang quản trị (đã sắp xếp mới nhất trước).
-    const activityList = activities[language].filter((item) => item.pinned).slice(0, PIN_LIMITS.activities);
+    const activityList = tr(activities).filter((item) => item.pinned).slice(0, PIN_LIMITS.activities);
 
     return (
         <section className="bg-white">

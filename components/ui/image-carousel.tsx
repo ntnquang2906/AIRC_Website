@@ -2,17 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
+import { carouselLabels } from "@/data/translations/common";
 import { mediaFrameClass } from "./detail-layout";
 
 const AUTOPLAY_MS = 5000;
 /** Nhiều ảnh hơn số này thì bỏ dãy chấm (chỉ giữ bộ đếm "n / tổng"). */
 const MAX_DOTS = 12;
 
-const labels = {
-    en: { next: "Next image", prev: "Previous image", goTo: "Go to image", of: "of" },
-    vi: { next: "Ảnh tiếp theo", prev: "Ảnh trước", goTo: "Xem ảnh", of: "/" },
-};
 
 type ImageCarouselProps = {
     images: string[];
@@ -33,8 +30,8 @@ export default function ImageCarousel({
     sizes = "(min-width: 1024px) 1024px, 100vw",
     bare = false,
 }: ImageCarouselProps) {
-    const { language } = useLanguage();
-    const t = labels[language];
+    const tr = useTr();
+    const t = tr(carouselLabels);
     const [index, setIndex] = useState(0);
     const count = images.length;
     const current = count ? index % count : 0;

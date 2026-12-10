@@ -3,16 +3,15 @@
 import Image from "next/image";
 import DetailLayout, { mediaFrameClass, useDetailItem } from "@/components/ui/detail-layout";
 import { useContent } from "@/context/content-context";
+import { productDetailLabels } from "@/data/translations/common";
+import { useTr } from "@/lib/i18n/use-tr";
 
-const labels = {
-    en: { back: "Back to Products", overview: "Product Overview", name: "Product Name" },
-    vi: { back: "Quay lại Sản phẩm", overview: "Tổng quan sản phẩm", name: "Tên sản phẩm" },
-};
 
 export default function ProductDetailPage() {
     const { products } = useContent();
-    const { item: product, language } = useDetailItem(products);
-    const t = labels[language];
+    const tr = useTr();
+const { item: product } = useDetailItem(products);
+    const t = tr(productDetailLabels);
 
     // Có video thì phát video (ảnh làm poster), không thì hiện ảnh.
     const media = product.video ? (

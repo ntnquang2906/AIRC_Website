@@ -5,13 +5,13 @@ import SectionHeading from "@/components/ui/section-heading";
 import YearGroupedList from "@/components/ui/year-grouped-list";
 import ActivityCard from "@/components/cards/activity-card";
 import { useContent } from "@/context/content-context";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { activitiesPageTranslations } from "@/data/translations/activities";
 
 export default function ActivitiesPage() {
-    const { language } = useLanguage();
+    const tr = useTr();
     const { activities } = useContent();
-    const t = activitiesPageTranslations[language];
+    const t = tr(activitiesPageTranslations);
 
     return (
         <div className="bg-white">
@@ -23,7 +23,7 @@ export default function ActivitiesPage() {
 
                     <div className="mt-12 md:mt-14">
                         <YearGroupedList
-                            items={activities[language]}
+                            items={tr(activities)}
                             gridClassName="sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                             renderItem={(activity, index) => (
                                 <ActivityCard

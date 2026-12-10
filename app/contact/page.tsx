@@ -2,13 +2,15 @@
 
 import PageHeader from "@/components/ui/page-header";
 import ContactForm from "@/components/forms/contact-form";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { contactTranslations } from "@/data/translations/contact";
+import { contactPageLabels } from "@/data/translations/common";
 import { FaFacebook, FaYoutube } from "react-icons/fa";
 
 export default function ContactPage() {
-    const { language } = useLanguage();
-    const t = contactTranslations[language];
+    const tr = useTr();
+    const t = tr(contactTranslations);
+    const c = tr(contactPageLabels);
 
     return (
         <div className="bg-white">
@@ -102,13 +104,11 @@ export default function ContactPage() {
                             {/* MAP */}
                             <div className="mt-10">
                                 <h3 className="text-xl font-semibold text-gray-950 sm:text-2xl">
-                                    {language === "vi" ? "Vị trí trung tâm" : "Our Location"}
+                                    {c.locationTitle}
                                 </h3>
 
                                 <p className="mt-2 text-sm text-gray-600 sm:mt-3 sm:text-base">
-                                    {language === "vi"
-                                        ? "Xem vị trí của trung tâm trên bản đồ"
-                                        : "Find our center on the map"}
+                                    {c.locationSubtitle}
                                 </p>
 
                                 <div className="mt-4 overflow-hidden rounded-2xl border border-gray-200 shadow-sm sm:mt-6">
@@ -129,9 +129,7 @@ export default function ContactPage() {
                                         rel="noopener noreferrer"
                                         className="inline-flex rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800 sm:px-5 sm:py-2.5"
                                     >
-                                        {language === "vi"
-                                            ? "Xem trên Google Maps"
-                                            : "View on Google Maps"}
+                                        {c.viewOnMaps}
                                     </a>
                                 </div>
                             </div>
@@ -140,13 +138,11 @@ export default function ContactPage() {
                         {/* RIGHT - FORM */}
                         <div>
                             <h2 className="text-2xl font-semibold text-gray-950 sm:text-3xl">
-                                {language === "vi" ? "Gửi liên hệ" : "Send Message"}
+                                {c.sendTitle}
                             </h2>
 
                             <p className="mt-2 text-sm text-gray-600 sm:mt-3 sm:text-base">
-                                {language === "vi"
-                                    ? "Hãy gửi thông tin và thắc mắc của bạn, chúng tôi sẽ phản hồi sớm nhất."
-                                    : "Send us your information and inquiries, and we will respond as soon as possible."}
+                                {c.sendSubtitle}
                             </p>
 
                             <div className="mt-6 sm:mt-8">

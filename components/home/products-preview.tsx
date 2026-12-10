@@ -4,17 +4,17 @@ import Link from "next/link";
 import SectionHeading from "@/components/ui/section-heading";
 import ProductCard from "@/components/cards/product-card";
 import { useContent } from "@/context/content-context";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { homeTranslations } from "@/data/translations/home";
 import { PIN_LIMITS } from "@/lib/content/types";
 
 export default function ProductsPreview() {
-    const { language } = useLanguage();
+    const tr = useTr();
     const { products } = useContent();
-    const t = homeTranslations[language].products;
+    const t = tr(homeTranslations).products;
     // Trang chủ: 4 sản phẩm tiêu biểu trên một hàng (không gồm Invoice LLM). Trang Sản phẩm hiện đầy đủ.
     // Chỉ các bài được ghim ở trang quản trị (đã sắp xếp mới nhất trước).
-    const productList = products[language].filter((item) => item.pinned).slice(0, PIN_LIMITS.products);
+    const productList = tr(products).filter((item) => item.pinned).slice(0, PIN_LIMITS.products);
 
     return (
         <section className="bg-white">

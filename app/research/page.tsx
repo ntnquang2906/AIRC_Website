@@ -5,13 +5,13 @@ import SectionHeading from "@/components/ui/section-heading";
 import YearGroupedList from "@/components/ui/year-grouped-list";
 import ResearchCard from "@/components/cards/research-card";
 import { useContent } from "@/context/content-context";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { researchPageTranslations } from "@/data/translations/research";
 
 export default function ResearchPage() {
-    const { language } = useLanguage();
+    const tr = useTr();
     const { researchProjects } = useContent();
-    const t = researchPageTranslations[language];
+    const t = tr(researchPageTranslations);
 
     return (
         <div className="bg-white">
@@ -23,7 +23,7 @@ export default function ResearchPage() {
 
                     <div className="mt-12 md:mt-14">
                         <YearGroupedList
-                            items={researchProjects[language]}
+                            items={tr(researchProjects)}
                             gridClassName="md:grid-cols-2 lg:grid-cols-3"
                             renderItem={(project, index) => (
                                 <ResearchCard

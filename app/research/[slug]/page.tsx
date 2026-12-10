@@ -2,18 +2,17 @@
 
 import DetailLayout, { useDetailItem } from "@/components/ui/detail-layout";
 import { useContent } from "@/context/content-context";
+import { researchDetailLabels } from "@/data/translations/common";
+import { useTr } from "@/lib/i18n/use-tr";
 import { researchStatusLabels } from "@/data/translations/research";
 
-const labels = {
-    en: { back: "Back to Research", overview: "Research Overview", name: "Research Title", category: "Category", status: "Status" },
-    vi: { back: "Quay lại Nghiên cứu", overview: "Tổng quan nghiên cứu", name: "Tên nghiên cứu", category: "Chủ đề", status: "Tiến độ" },
-};
 
 export default function ResearchDetailPage() {
     const { researchProjects } = useContent();
-    const { item: research, language } = useDetailItem(researchProjects);
-    const t = labels[language];
-    const status = researchStatusLabels[language][research.status];
+    const tr = useTr();
+const { item: research } = useDetailItem(researchProjects);
+    const t = tr(researchDetailLabels);
+    const status = tr(researchStatusLabels)[research.status];
 
     return (
         <DetailLayout

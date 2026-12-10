@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { homeTranslations } from "@/data/translations/home";
 import Reveal from "@/components/ui/reveal";
 import TiltCard from "@/components/ui/tilt-card";
 
 export default function ContactPreview() {
-    const { language } = useLanguage();
-    const t = homeTranslations[language].contact;
+    const tr = useTr();
+    const t = tr(homeTranslations).contact;
 
     return (
         <section className="bg-white">

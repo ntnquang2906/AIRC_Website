@@ -4,16 +4,15 @@ import DetailLayout, { useDetailItem } from "@/components/ui/detail-layout";
 import ExtraLinks from "@/components/ui/extra-links";
 import ImageCarousel from "@/components/ui/image-carousel";
 import { useContent } from "@/context/content-context";
+import { activityDetailLabels } from "@/data/translations/common";
+import { useTr } from "@/lib/i18n/use-tr";
 
-const labels = {
-    en: { back: "Back to Activities", overview: "Activity Overview", name: "Activity Name", dateTime: "Date and Time" },
-    vi: { back: "Quay lại Hoạt động", overview: "Tổng quan hoạt động", name: "Tên hoạt động", dateTime: "Ngày và thời gian" },
-};
 
 export default function ActivityDetailPage() {
     const { activities } = useContent();
-    const { item: activity, language } = useDetailItem(activities);
-    const t = labels[language];
+    const tr = useTr();
+const { item: activity } = useDetailItem(activities);
+    const t = tr(activityDetailLabels);
 
     // Ảnh sự kiện (ảnh trên thẻ) đứng đầu, sau đó là các ảnh phụ.
     const images = [...new Set([activity.image, ...(activity.gallery ?? [])].filter((src): src is string => Boolean(src)))];

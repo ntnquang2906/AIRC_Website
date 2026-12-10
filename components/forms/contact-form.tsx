@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useTr } from "@/lib/i18n/use-tr";
 import { useLanguage } from "@/context/language-context";
 import { contactTranslations } from "@/data/translations/contact";
 
 export default function ContactForm() {
+    const tr = useTr();
     const { language } = useLanguage();
-    const t = contactTranslations[language].form;
+    const t = tr(contactTranslations).form;
 
     const [formData, setFormData] = useState({
         name: "",

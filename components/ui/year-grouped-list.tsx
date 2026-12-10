@@ -2,10 +2,10 @@
 
 import { Fragment } from "react";
 import Reveal from "@/components/ui/reveal";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
+import { yearGroupLabels } from "@/data/translations/common";
 import { yearOf } from "@/lib/content/date";
 
-const otherLabel = { en: "Other", vi: "Khác" };
 
 type YearGroupedListProps<T> = {
     items: T[];
@@ -22,7 +22,7 @@ export default function YearGroupedList<T extends { id: number | string; date?: 
     gridClassName,
     renderItem,
 }: YearGroupedListProps<T>) {
-    const { language } = useLanguage();
+    const tr = useTr();
     const grid = `grid grid-cols-1 gap-6 lg:gap-8 ${gridClassName}`;
 
     if (!items.some((item) => yearOf(item.date))) {
@@ -39,9 +39,9 @@ export default function YearGroupedList<T extends { id: number | string; date?: 
     return (
         <div className="space-y-14 md:space-y-16">
             {keys.map((year) => (
-                <section key={year ?? "other"} aria-label={year ? String(year) : otherLabel[language]}>
+                <section key={year ?? "other"} aria-label={year ? String(year) : tr(yearGroupLabels).other}>
                     <Reveal variant="left" className="mb-6 flex items-center gap-4 md:mb-8">
-                        <h3 className="text-3xl font-bold tracking-tight text-red-700 md:text-4xl">{year ?? otherLabel[language]}</h3>
+                        <h3 className="text-3xl font-bold tracking-tight text-red-700 md:text-4xl">{year ?? tr(yearGroupLabels).other}</h3>
                         <span className="h-px flex-1 bg-gradient-to-r from-red-200 to-transparent" />
                     </Reveal>
                     <div className={grid}>

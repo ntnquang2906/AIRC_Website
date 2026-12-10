@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { homeTranslations } from "@/data/translations/home";
 import Reveal from "@/components/ui/reveal";
 import TiltCard from "@/components/ui/tilt-card";
@@ -50,8 +50,8 @@ function CountUp({ value, suffix = "" }: { value: number; suffix?: string }) {
 const FOUNDED_YEAR = 2023;
 
 export default function AboutPreview() {
-    const { language } = useLanguage();
-    const t = homeTranslations[language].about;
+    const tr = useTr();
+    const t = tr(homeTranslations).about;
 
     const stats = [
         { value: 100, label: t.stats.members },

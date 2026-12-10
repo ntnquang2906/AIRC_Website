@@ -3,16 +3,15 @@
 import Image from "next/image";
 import DetailLayout, { useDetailItem } from "@/components/ui/detail-layout";
 import { useContent } from "@/context/content-context";
+import { partnerDetailLabels } from "@/data/translations/common";
+import { useTr } from "@/lib/i18n/use-tr";
 
-const labels = {
-    en: { back: "Back to Cooperation", overview: "Partnership Overview", name: "Partner Name" },
-    vi: { back: "Quay lại Hợp tác", overview: "Tổng quan đối tác", name: "Tên đối tác" },
-};
 
 export default function CooperationDetailPage() {
     const { partners } = useContent();
-    const { item: partner, language } = useDetailItem(partners);
-    const t = labels[language];
+    const tr = useTr();
+const { item: partner } = useDetailItem(partners);
+    const t = tr(partnerDetailLabels);
 
     const media = partner.logo ? (
         <div className="relative h-28 w-56 rounded-2xl bg-white shadow-sm">

@@ -4,13 +4,14 @@ import { useEffect } from "react";
 import PageHeader from "@/components/ui/page-header";
 import ImageCarousel from "@/components/ui/image-carousel";
 import { useContent } from "@/context/content-context";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { aboutTranslations } from "@/data/translations/about";
+import { aboutPageLabels } from "@/data/translations/common";
 import { scrollToCenter } from "@/lib/scroll";
 
 export default function AboutPage() {
-    const { language } = useLanguage();
-    const t = aboutTranslations[language];
+    const tr = useTr();
+    const t = tr(aboutTranslations);
     const { activities } = useContent();
 
     // Đến từ link "Sứ mệnh" / "Tầm nhìn" ở footer (/about#mission, /about#vision):
@@ -25,7 +26,7 @@ export default function AboutPage() {
 
     // Ảnh của mọi hoạt động (ảnh chính + ảnh phụ), mới nhất trước.
     const images = [
-        ...new Set(activities[language].flatMap((a) => [a.image, ...(a.gallery ?? [])]).filter((src): src is string => Boolean(src))),
+        ...new Set(tr(activities).flatMap((a) => [a.image, ...(a.gallery ?? [])]).filter((src): src is string => Boolean(src))),
     ];
 
     return (
@@ -55,7 +56,7 @@ export default function AboutPage() {
                     <ImageCarousel
                         bare
                         images={images}
-                        alt={language === "vi" ? "Hoạt động của AIRC" : "AIRC activities"}
+                        alt={tr(aboutPageLabels).carouselAlt}
                         className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-xl md:rounded-3xl"
                         sizes="(min-width: 768px) 600px, 100vw"
                     />

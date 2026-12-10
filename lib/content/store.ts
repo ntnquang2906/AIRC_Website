@@ -87,6 +87,8 @@ export function updateStored(mutate: (data: StoredContent) => void): Promise<Sto
         await fs.writeFile(tmp, JSON.stringify(next, null, 2), "utf8");
         await fs.rename(tmp, CONTENT_FILE);
         cache = null;
+        // Nội dung đổi: dịch lại phần chữ mới / đã sửa sang các ngôn ngữ khác (chạy nền, gom nhiều lần sửa liền nhau).
+        void import("@/lib/i18n/server/translator").then((m) => m.scheduleWarm(30_000)).catch(() => undefined);
         return next;
     };
     const result = writeQueue.then(run, run);

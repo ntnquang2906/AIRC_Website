@@ -6,17 +6,16 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/context/language-context";
 import { navbarTranslations } from "@/data/translations/navbar";
+import { languageLabels, navbarOrgName } from "@/data/translations/common";
+import { useTr, useTranslating } from "@/lib/i18n/use-tr";
 import { scrollTopIfSamePage } from "@/lib/scroll";
-
-// Tên trung tâm chia 2 dòng để hiện đầy đủ, không bị cắt "...".
-const orgName = {
-    vi: ["Trung tâm Nghiên cứu tiên tiến quốc tế", "về Trí tuệ nhân tạo ứng dụng"],
-    en: ["Artificial Intelligence", "Research Center"],
-};
+import LanguageSelect from "./language-select";
 
 export default function Navbar() {
     const pathname = usePathname();
-    const { language, setLanguage } = useLanguage();
+    const { locale } = useLanguage();
+    const tr = useTr();
+    const translating = useTranslating();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const [scrolled, setScrolled] = useState(false);
@@ -28,18 +27,13 @@ export default function Navbar() {
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
-    const currentNavItems = navbarTranslations[language];
+    const currentNavItems = tr(navbarTranslations);
 
     // Trang quản trị có giao diện riêng.
     if (pathname.startsWith("/admin")) return null;
 
     // Trang chi tiết (vd. /products/abc) vẫn đánh dấu mục cha trên menu.
     const isItemActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-
-    const handleLanguageChange = (lang: "en" | "vi") => {
-        setLanguage(lang);
-        setIsMenuOpen(false);
-    };
 
     const handleCloseMenu = () => {
         setIsMenuOpen(false);
@@ -72,7 +66,7 @@ export default function Navbar() {
                                 AIRC
                             </span>
                             <span className="mt-0.5 block border-l-2 border-red-700/70 pl-2 text-[11px] leading-[1.35] text-gray-500">
-                                {orgName[language].map((line) => (
+                                {tr(navbarOrgName).map((line) => (
                                     <span key={line} className="block min-[400px]:whitespace-nowrap">
                                         {line}
                                     </span>
@@ -111,27 +105,7 @@ export default function Navbar() {
                     <div className="flex items-center gap-3">
 
                         {/* Language switch */}
-                        <div className="hidden sm:flex items-center gap-1 text-sm">
-                            <button
-                                onClick={() => handleLanguageChange("en")}
-                                className={`px-2 py-1 ${language === "en"
-                                    ? "text-red-700 font-semibold"
-                                    : "text-gray-500 hover:text-red-700"
-                                    }`}
-                            >
-                                EN
-                            </button>
-                            <span className="text-gray-300">|</span>
-                            <button
-                                onClick={() => handleLanguageChange("vi")}
-                                className={`px-2 py-1 ${language === "vi"
-                                    ? "text-red-700 font-semibold"
-                                    : "text-gray-500 hover:text-red-700"
-                                    }`}
-                            >
-                                VI
-                            </button>
-                        </div>
+                        <LanguageSelect className="hidden sm:inline-flex" />
 
                         {/* Mobile button */}
                         <button
@@ -180,23 +154,19 @@ export default function Navbar() {
                             );
                         })}
 
-                        <div className="flex items-center gap-1 border-t border-gray-100 px-1 pt-3 text-sm sm:hidden">
-                            {(["vi", "en"] as const).map((lang) => (
-                                <button
-                                    key={lang}
-                                    onClick={() => handleLanguageChange(lang)}
-                                    className={`rounded px-2 py-1 ${language === lang
-                                        ? "bg-red-50 font-semibold text-red-700"
-                                        : "text-gray-500 hover:text-red-700"
-                                        }`}
-                                >
-                                    {lang === "vi" ? "Tiếng Việt" : "English"}
-                                </button>
-                            ))}
+                        <div className="border-t border-gray-100 px-1 pt-3 sm:hidden">
+                            <LanguageSelect onChange={handleCloseMenu} />
                         </div>
                     </div>
                 )}
             </div>
+
+            {/* Ngôn ngữ dịch máy: báo cho người xem biết, và báo khi đang dịch phần còn thiếu */}
+            {locale !== "vi" && locale !== "en" && (
+                <div className="border-t border-gray-100 bg-red-50/70 py-1 text-center text-xs text-red-800">
+                    {translating > 0 ? tr(languageLabels).translating : tr(languageLabels).machine}
+                </div>
+            )}
         </header>
     );
 }

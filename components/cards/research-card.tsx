@@ -1,6 +1,6 @@
 "use client";
 
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { researchStatusLabels } from "@/data/translations/research";
 import type { ResearchStatus } from "@/lib/content/types";
 import CardShell from "./card-shell";
@@ -15,7 +15,7 @@ type ResearchCardProps = {
 };
 
 export default function ResearchCard({ index, slug, title, description, category, status }: ResearchCardProps) {
-    const { language } = useLanguage();
+    const tr = useTr();
 
     return (
         <CardShell href={slug && `/research/${slug}`} index={index} className="min-h-[220px] p-5 sm:min-h-[240px] sm:p-6">
@@ -24,7 +24,7 @@ export default function ResearchCard({ index, slug, title, description, category
                     {category}
                 </span>
 
-                <span className="shrink-0 text-xs text-gray-500 sm:text-sm">{researchStatusLabels[language][status]}</span>
+                <span className="shrink-0 text-xs text-gray-500 sm:text-sm">{tr(researchStatusLabels)[status]}</span>
             </div>
 
             <h3 className="text-lg font-medium leading-snug text-gray-900 transition-colors duration-300 group-hover:text-red-800 sm:text-xl">

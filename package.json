@@ -12,6 +12,7 @@
     "admin:list": "node scripts/admin-users.mjs list"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
     "next": "16.1.7",
     "react": "19.2.3",
     "react-dom": "19.2.3",

@@ -2,21 +2,17 @@
 
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import { useLanguage } from "@/context/language-context";
-import type { Language, Localized } from "@/lib/content/types";
-
-const sharedLabels = {
-    en: { details: "Detailed Information", summary: "Summary" },
-    vi: { details: "Thông tin chi tiết", summary: "Tóm tắt" },
-};
+import { useTr } from "@/lib/i18n/use-tr";
+import type { Localized } from "@/lib/content/types";
+import { detailLabels } from "@/data/translations/common";
 
 // Lấy bài theo slug trên URL, theo ngôn ngữ đang chọn; không có thì trả về trang 404.
-export function useDetailItem<T extends { slug: string }>(items: Localized<T>): { item: T; language: Language } {
+export function useDetailItem<T extends { slug: string }>(items: Localized<T>): { item: T } {
     const { slug } = useParams<{ slug: string }>();
-    const { language } = useLanguage();
-    const item = items[language].find((entry) => entry.slug === slug);
+    const tr = useTr();
+    const item = tr(items).find((entry) => entry.slug === slug);
     if (!item) notFound();
-    return { item, language };
+    return { item };
 }
 
 type DetailLayoutProps = {
@@ -37,8 +33,8 @@ type DetailLayoutProps = {
 
 // Bố cục chung của mọi trang chi tiết (sản phẩm, hoạt động, nghiên cứu, đối tác).
 export default function DetailLayout({ back, media, badges, title, intro, content, overview, summary, extra }: DetailLayoutProps) {
-    const { language } = useLanguage();
-    const t = sharedLabels[language];
+    const tr = useTr();
+    const t = tr(detailLabels);
     const rows = [...overview.rows, { label: t.summary, value: summary }].filter((row) => row.value);
 
     return (

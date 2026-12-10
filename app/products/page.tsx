@@ -5,15 +5,15 @@ import SectionHeading from "@/components/ui/section-heading";
 import YearGroupedList from "@/components/ui/year-grouped-list";
 import ProductCard from "@/components/cards/product-card";
 import { useContent } from "@/context/content-context";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { productsPageTranslations } from "@/data/translations/products";
 import { homeTranslations } from "@/data/translations/home";
 
 export default function ProductsPage() {
-    const { language } = useLanguage();
+    const tr = useTr();
     const { products } = useContent();
-    const t = productsPageTranslations[language];
-    const homeT = homeTranslations[language].products;
+    const t = tr(productsPageTranslations);
+    const homeT = tr(homeTranslations).products;
 
     return (
         <div className="bg-white">
@@ -25,7 +25,7 @@ export default function ProductsPage() {
 
                     <div className="mt-12 md:mt-14">
                         <YearGroupedList
-                            items={products[language]}
+                            items={tr(products)}
                             gridClassName="sm:grid-cols-2 lg:grid-cols-3"
                             renderItem={(product, index) => (
                                 <ProductCard

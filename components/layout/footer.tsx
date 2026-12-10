@@ -4,14 +4,14 @@ import type { MouseEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useLanguage } from "@/context/language-context";
+import { useTr } from "@/lib/i18n/use-tr";
 import { footerTranslations } from "@/data/translations/footer";
 import { FaFacebook, FaYoutube } from "react-icons/fa";
 import { scrollToCenter, scrollTopIfSamePage } from "@/lib/scroll";
 
 export default function Footer() {
-    const { language } = useLanguage();
-    const t = footerTranslations[language];
+    const tr = useTr();
+    const t = tr(footerTranslations);
     const pathname = usePathname();
 
     // Sứ mệnh / Tầm nhìn: cuộn tới tiêu đề và đặt nó ở giữa màn hình.
