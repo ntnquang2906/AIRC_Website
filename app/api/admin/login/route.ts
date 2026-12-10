@@ -41,11 +41,16 @@ export async function POST(req: Request) {
 
     keys.forEach(clearLoginFailures);
     const { token, maxAge } = await createSessionToken(username);
+    // Cookie "Secure" chỉ được trình duyệt lưu khi trang chạy qua HTTPS;
+    // nếu web đang chạy HTTP (vd. http://<IP>:3002) thì không bật, kẻo không đăng nhập được.
+    const isHttps =
+        new URL(req.url).protocol === "https:" ||
+        req.headers.get("x-forwarded-proto")?.split(",")[0].trim() === "https";
     const res = NextResponse.json({ ok: true });
     res.cookies.set(SESSION_COOKIE, token, {
         httpOnly: true,
         sameSite: "strict",
-        secure: process.env.NODE_ENV === "production",
+        secure: isHttps,
         path: "/",
         maxAge,
     });
